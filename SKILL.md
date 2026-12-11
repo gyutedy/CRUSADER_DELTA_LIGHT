@@ -87,9 +87,12 @@ Règles (de `META_02_VISUELS`) :
 - **Aucun texte dans l'image** (sous-titres ajoutés par le pipeline).
 - **1 GIF marrant maximum par chapitre**, en accent — jamais sur chaque capsule.
 
-#### b) `thumbnail_plan` — LES BALISES (le vrai système de caméra)
+#### b) `miniature` — LES BALISES (le vrai système de caméra)
 
-Repris exactement de `DELTA_TECH_NOTE.md` / `ThumbnailSequence.jsx` :
+Repris **du code réel** : `F03_SIGISMUND/CODEBASE/src/DeltaMain.jsx` (le rendu) et
+`F02_PREVIEW/src/MiniatureEditor.jsx` (l'éditeur). La clé s'appelle **`miniature`**.
+Le nom `thumbnail_plan` n'existe dans **aucun** `roadmap.json` du dépôt — ne l'invente pas.
+Le fichier `ThumbnailSequence.jsx` est du **code mort** (importé nulle part) : ignore-le.
 
 ```json
 {
@@ -99,27 +102,61 @@ Repris exactement de `DELTA_TECH_NOTE.md` / `ThumbnailSequence.jsx` :
   "style": { "font_primary": "Cinzel", "subtitle_size": 44, "grain_intensity": 0.15,
              "vignette": true, "overlay_global_intensity": 3 },
   "timeline": [
-    { "id": 0, "image_file": "00_00_270.png", "start_frame": 8, "end_frame": 267,
-      "start": 0.27, "end": 8.91, "overlay_type": "defaut", "overlay_intensite": 2 }
+    { "id": 1, "image_file": "00_00_270.png", "start_frame": 8, "end_frame": 267,
+      "start": 0.27, "end": 8.91, "text_subtitles": "...",
+      "overlay_type": "defaut", "overlay_intensite": 2 }
   ],
-  "thumbnail_plan": {
-    "file": "thumbnail.png",
+  "miniature": {
+    "file": "thumbnail.jpeg",
+    "thumbnailURL": "data:image/jpeg;base64,...",
     "transition_frames": 45,
+    "intro_duration": 60,
+    "zoom_level": 2.5,
     "chapters": [
-      { "id": 1, "label": "Rope",     "start_segment": 0,  "waypoint": {"x": 0.18, "y": 0.72} },
-      { "id": 2, "label": "Cone",     "start_segment": 12, "waypoint": {"x": 0.35, "y": 0.45} },
-      { "id": 3, "label": "Elephant", "start_segment": 18, "waypoint": {"x": 0.52, "y": 0.30} }
+      {
+        "id": 1, "label": "Tropical Storm", "start_segment": 1,
+        "imageURL": "data:image/jpeg;base64,...", "imageName": "thumbnail.jpeg",
+        "crop": { "x1": 0.0105, "y1": 0.0037, "x2": 0.2905, "y2": 0.1600 },
+        "waypoints": [],
+        "fragment": "data:image/png;base64,...",
+        "isDiagonal": false,
+        "announce_start_frame": 35, "announce_end_frame": 49,
+        "announce_start": 1.17, "announce_end": 1.63
+      },
+      {
+        "id": 2, "label": "Category 1 Hurricane", "start_segment": 9,
+        "imageURL": "data:image/jpeg;base64,...", "imageName": "thumbnail.jpeg",
+        "crop": { "x1": 0.0125, "y1": 0.0148, "x2": 0.5290, "y2": 0.3000 },
+        "waypoints": [ {"x": 0.1566, "y": 0.5000}, {"x": 0.8675, "y": 0.5205} ],
+        "fragment": "data:image/png;base64,...",
+        "isDiagonal": false,
+        "announce_start_frame": 824, "announce_end_frame": 856,
+        "announce_start": 27.47, "announce_end": 28.53
+      }
     ]
   },
   "validated_by_magos": true
 }
 ```
 
-**Règles des balises (à respecter au millimètre) :**
-- Tu **vois** la miniature (mode vision). Tu poses une balise numérotée `{id, x, y}`
-  en **coordonnées normalisées 0-1** sur chaque icône de chapitre.
+**Règles des balises (vérifiées dans `DeltaMain.jsx`) :**
+- `crop` est **obligatoire** sur CHAQUE chapitre : `{x1, y1, x2, y2}`, normalisé 0-1.
+- **Chapitre 1** : `crop` = le **rectangle cible** ; la caméra **zoome** dessus.
+  `waypoints` reste **vide** (`[]`).
+- **Chapitres 2+** : `crop` = la zone à découper ; `waypoints` = **exactement 2 points**
+  **à l'intérieur du crop** (normalisés par rapport au crop). La caméra **pan** de wp1 à wp2.
+- `fragment` = le PNG découpé (data URL). `imageURL` / `thumbnailURL` = la miniature complète.
+- `announce_start_frame` / `announce_end_frame` = **source de vérité du timing** (l'annonce
+  du nom). Repli si absents : `start_segment` + `intro_duration`.
+- `intro_duration` = 60 (valeur réelle ; le code tolère 90 en repli).
+- `zoom_level` = 2.5 · `transition_frames` = 45 · `isDiagonal` = booléen.
 - `start_segment` = **index dans `timing.json → segments[]`** (fourni par F01/Whisper).
-- `transition_frames` = durée du mouvement caméra (45 par défaut).
+
+**Qui produit `miniature` ?** PAS F02_CASTELLAN. C'est le **viewer**
+(`F02_PREVIEW/src/MiniatureEditor.jsx`) qui l'ajoute, puis le fichier est recopié dans
+`F03_SIGISMUND/CODEBASE/public/roadmap.json` pour le rendu. Le `roadmap.json` de
+`F02_CASTELLAN/OUT/` **ne contient pas** de bloc `miniature`.
+
 - **Tu montres le tracé des balises à l'utilisateur AVANT d'écrire.**
   Tu attends son `/oui`. Alors seulement tu écris `"validated_by_magos": true`
   et tu déposes `roadmap.json` dans Drive.
@@ -214,9 +251,10 @@ Dans les deux cas : le **script vient du monde YouTube**, la voix est gérée **
 
 - [ ] `timing.json` mot-à-mot (Whisper Modal), pas une transcription inventée
 - [ ] 8-12 capsules par chapitre, noms `MM_SS_mmm.png`
-- [ ] `thumbnail_plan.chapters[]` : balises posées, `start_segment` indexe le timing
+- [ ] `miniature.chapters[]` : chaque chapitre a un `crop` ; ch.1 sans `waypoints`,
+      ch.2+ avec exactement 2 `waypoints` dans le crop ; `start_segment` indexe le timing
 - [ ] `validated_by_magos: true` **après** ton `/oui` seulement
-- [ ] Caméra arrive sur la balise avant la narration (spring + zoom 2.5 + fondu 4)
+- [ ] Ch.1 : zoom sur `crop` · ch.2+ : pan wp1→wp2 (`zoom_level` 2.5, `transition_frames` 45)
 - [ ] Un seul moteur de rendu utilisé (Gemini OU Modal)
 - [ ] `-14 LUFS` + `-map_metadata -1`
 - [ ] Aucun visuel non validé dans Drive
