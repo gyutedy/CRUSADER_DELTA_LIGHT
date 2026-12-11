@@ -13,7 +13,7 @@ CRUSADER_DELTA_LIGHT/
 └── all_drive/      # TOUT le dépôt delta-test3, à uploader dans Drive une fois
     ├── README.md
     ├── .github/workflows/            ← 7 workflows (F00, F01, F01b, F03, F04…)
-    ├── F00_ASSET_FORGE/              ← CANVAS + BANK_C + BANK_D + CODEBASE + index
+    ├── F00_ASSET_FORGE/              ← CANVAS + BANK_C + CODEBASE + index
     ├── alpha/  beta/  gamma/         ← les 3 générations complètes
     ├── TRACKING/                     ← logs + delta-test3-results.md
     └── _MODELE/                      ← modèles de référence (hors dépôt)
@@ -38,7 +38,14 @@ gamma/
 ```
 
 **BANQUES EXCLUES volontairement** (trop lourdes, inutiles au rendu) :
-`F00_ASSET_FORGE/BANK_A_CHARACTERS` et `F00_ASSET_FORGE/BANK_B_NATURE` (174 Mo).
+
+| Banque | Contenu | Poids |
+|---|---|---|
+| `BANK_A_CHARACTERS` | personnages | ~0 Mo |
+| `BANK_B_NATURE` | 287 images nature | 174 Mo |
+| `BANK_D_CLIPS` | 50 clips vidéo (ouragans) | 395 Mo |
+
+Elles restent dans le dépôt `kioka8877-ux/CRUSADER` (`delta-test3`) si besoin.
 
 ## Origine exacte
 
