@@ -49,9 +49,32 @@ Le cerveau crée le script **chez lui** ; toi, tu fais la transcription **chez t
 
 ## 3. PIPELINE — LES 5 ÉTAPES
 
-### F01_GRIMALDUS — script → timing.json (moteur MODAL / GH ACTIONS)
+F01 est **découpée en deux frégates distinctes** (elles ne tournent pas au même endroit) :
 
-**IN** : `script.json` (monde YouTube) · **OUT** : `timing.json` mot-à-mot.
+- **F01A CASTELLAN-AUDIO** — prépare l'audio (silences) → `audio_clean.mp3`. Moteur **GEMINI/PC**
+  (viewer humain). Frégate-skill dédiée : `F01A_CASTELLAN_AUDIO/` (`SKILL.md` dev +
+  `f01a-audio-gemini/SKILL.md`). Voir ci-dessous.
+- **F01B GRIMALDUS** — Whisper sur `audio_clean.mp3` → `timing.json`. Moteur **MODAL/GH Actions**,
+  piloté depuis Telegram (`/run F01` → `f01b_grimaldus.yml`).
+
+### F01A_CASTELLAN-AUDIO — préparation audio (moteur GEMINI / PC, gate humain)
+
+**IN** : `audio_raw.mp3` (fourni OU généré côté Gemini, §4) ·
+**OUT** : `audio_clean.mp3` + `silence_map.json` + `silence_decision.json`.
+
+Procédure (détaillée dans `F01A_CASTELLAN_AUDIO/SKILL.md`) :
+1. **Détecte** les silences : `ffmpeg silencedetect` (`threshold_db -40`, `min_duration 0.5`).
+2. **Présente** la liste des silences à l'opérateur (viewer Flask, port 5001).
+3. **L'opérateur décide** : couper (`remove_silences: true`) ou garder (`false`) + seuil/durée/vitesse.
+4. **Produit** `audio_clean.mp3` (coupe ou copie) + `silence_map.json` + `silence_decision.json`.
+
+**Règle d'or** : `audio_clean.mp3` est **canonique** — F01B (Whisper) ET F03 (mux) lisent le
+**même** fichier, donc audio/vidéo restent synchrones. Ne jamais le retoucher **après** F01B.
+**Jamais automatique** : le choix des silences est un gate humain.
+
+### F01B_GRIMALDUS — Whisper → timing.json (moteur MODAL / GH ACTIONS)
+
+**IN** : `audio_clean.mp3` (produit par F01A) · **OUT** : `timing.json` mot-à-mot.
 
 ```
 { "schema_version": "crusader.timing.v1",
@@ -61,12 +84,11 @@ Le cerveau crée le script **chez lui** ; toi, tu fais la transcription **chez t
 ```
 
 Procédure :
-1. Lis `script.json` dans Drive. Ne le modifie pas.
-2. Prépare la tâche Whisper : découpe en phrases, balise les mots forts `[mot]`
-   (max 2 par phrase, règle `META_01_SCRIPT`).
-3. **Délègue à Modal / GitHub Actions** — c'est le seul endroit où Whisper tourne.
-4. Récupère `timing.json` et dépose-le dans `F01_OUT/`.
-5. Le `start` de chaque segment pilote tout le reste (visuels, chapitres, caméra).
+1. Vérifie que `audio_clean.mp3` existe (sortie de F01A). Sans lui, F01B échoue.
+2. **Délègue à Modal / GitHub Actions** (`f01b_grimaldus.yml`) — c'est le seul endroit
+   où Whisper tourne. Depuis Telegram : `/run F01`.
+3. Récupère `timing.json` et dépose-le dans `F01_OUT/`.
+4. Le `start` de chaque segment pilote tout le reste (visuels, chapitres, caméra).
 
 **Interdit** : prétendre avoir transcrit dans le chat. **Interdit** : utiliser le Whisper
 d'un autre monde (§8).
