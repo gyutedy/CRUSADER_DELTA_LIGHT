@@ -478,7 +478,9 @@ def deliver_run(gh_run_id: int, frigate: str, chat_id: int) -> None:
     if not arts:
         _send(chat_id, f"⚠️ *{frigate}* OK mais aucun artifact.")
         return
-    art = max(arts, key=lambda a: a.get("size_in_bytes", 0))
+    pref = {"F01": "timing-json", "F03": "resultat-final", "F04": "clean-final"}.get(frigate.upper())
+    art = next((a for a in arts if a.get("name") == pref), None) or \
+        max(arts, key=lambda a: a.get("size_in_bytes", 0))
     raw = gh.download_artifact_zip(art["id"])
     if not raw:
         _send(chat_id, f"⚠️ *{frigate}* : artifact illisible.")
@@ -638,3 +640,5 @@ def webhook_info() -> dict:
 # marker 1797520960
 
 # marker 1797521368
+
+# m 1797524231
