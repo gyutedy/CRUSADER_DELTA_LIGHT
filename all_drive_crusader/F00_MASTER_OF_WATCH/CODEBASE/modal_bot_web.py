@@ -1,0 +1,386 @@
+#!/usr/bin/env python3
+"""modal_bot_web.py — bot Telegram de CRUSADER (F00_MASTER_OF_WATCH).
+
+Rôle UNIQUE : piloter les frégates depuis Telegram.
+    F01_GRIMALDUS (Whisper)  -> déclenche .github/workflows/f01_grimaldus.yml
+    F03_SIGISMUND (rendu)    -> déclenche .github/workflows/f03_render.yml (moteur modal)
+                                ou guide le rendu dans l'ordinateur Gemini (moteur gemini)
+
+ARCHITECTURE (webhook = 0 conteneur au repos)
+    Telegram --POST /tg--> endpoint ASGI (répond 200 tout de suite)
+                         +-- spawn process_update(update)  (fonction Modal)
+                                 - vérifie l'utilisateur autorisé
+                                 - exécute la commande (dispatch GitHub Actions)
+                                 - répond sur Telegram
+
+SECRET Modal `crusader-telegram`
+    TELEGRAM_BOT_TOKEN, TELEGRAM_ALLOWED_USER_ID,
+    GITHUB_TOKEN, GITHUB_REPO (défaut: kioka8877-ux/CRUSADER)
+
+Dict Modal `crusader-config`
+    tg_webhook_secret, gate (ouvert|valide), engine (modal|gemini),
+    busy, run_id, mode (gamma|delta|alpha), total_frames
+
+DÉPLOIEMENT
+    python -m modal deploy modal_bot_web.py
+    puis deploy_all.py pose le webhook Telegram automatiquement.
+"""
+import os
+
+import modal
+
+APP_NAME = "crusader-bot-web"
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+app = modal.App(APP_NAME)
+
+image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .pip_install("fastapi[standard]", "httpx")
+    .add_local_file(os.path.join(HERE, "github_actions.py"), "/root/github_actions.py", copy=True)
+    .add_local_file(os.path.join(HERE, "master_commands.py"), "/root/master_commands.py", copy=True)
+)
+
+_secret = modal.Secret.from_name("crusader-telegram")
+CONFIG = modal.Dict.from_name("crusader-config", create_if_missing=True)
+
+DEFAULT_REPO = "kioka8877-ux/CRUSADER"
+
+
+def _tg(method: str, params: dict) -> None:
+    """Appel Telegram bas niveau."""
+    import httpx
+
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+    url = f"https://api.telegram.org/bot{token}/{method}"
+    try:
+        with httpx.Client(timeout=20) as c:
+            c.post(url, json=params)
+    except Exception as exc:  # noqa: BLE001
+        print("[tg]", method, "erreur:", exc, flush=True)
+
+
+def _send(chat_id: int, text: str) -> None:
+    _tg("sendMessage", {
+        "chat_id": chat_id,
+        "text": text[:3900],
+        "parse_mode": "Markdown",
+        "disable_web_page_preview": True,
+    })
+
+
+def _engine() -> str:
+    return CONFIG.get("engine", "modal")
+
+
+def _new_run_id() -> str:
+    import datetime
+
+    return "CRS_" + datetime.datetime.utcnow().strftime("%Y%m%d_%H%M")
+
+
+def _gh():
+    """Construit le client GitHub Actions depuis les secrets."""
+    from github_actions import GithubActions
+
+    token = os.environ.get("GITHUB_TOKEN", "")
+    repo = os.environ.get("GITHUB_REPO", DEFAULT_REPO)
+    # Branche utilisée pour lire le repo ET dispatcher (CRUSADER delta = delta-test3)
+    ref = os.environ.get("GITHUB_REF") or CONFIG.get("ref") or "main"
+    return GithubActions(token, repo, ref)
+
+
+def handle(text: str, chat_id: int) -> None:
+    """Exécute une commande Telegram. Bloquant (appelé depuis process_update)."""
+    import master_commands as m
+
+    text = (text or "").strip()
+    cmd = text.split()[0].lower() if text else ""
+
+    # --- aide / start --------------------------------------------------------
+    if cmd in ("/start", "/aide", "/help", ""):
+        _send(chat_id, m.help_text())
+        return
+
+    # --- /statut -------------------------------------------------------------
+    if cmd in ("/statut", "/status"):
+        lines = ["*Statut CRUSADER*",
+                 f"Gate : {CONFIG.get('gate', 'ouvert')}",
+                 f"Moteur F03 : {_engine()}",
+                 f"Dernière frégate : {CONFIG.get('last', '—')}",
+                 f"Dernier run_id : {CONFIG.get('run_id', '—')}", ""]
+        try:
+            from github_actions import human_status
+            gh = _gh()
+            running = gh.busy_frigate()
+            lines.append(f"Occupé : {running or 'non'}")
+            for fr in ("F01", "F03", "F04"):
+                st = gh.latest_for(fr)
+                lines.append(f"{fr} : {human_status(st)}")
+                if st and st.get("html_url"):
+                    lines.append(f"   {st['html_url']}")
+        except Exception as exc:  # noqa: BLE001
+            lines.append(f"(GitHub indisponible : {str(exc)[:120]})")
+        _send(chat_id, "\n".join(lines))
+        return
+
+    # --- /engine modal|gemini ------------------------------------------------
+    if cmd == "/engine":
+        parts = text.split()
+        choice = parts[1].lower() if len(parts) > 1 else ""
+        if choice not in m.ENGINES:
+            _send(chat_id, "Usage : /engine modal | /engine gemini")
+            return
+        CONFIG.put("engine", choice)
+        _send(chat_id, f"✅ Moteur F03 = *{choice}*.")
+        return
+
+    # --- /gate /oui /non -----------------------------------------------------
+    if cmd == "/gate":
+        last = CONFIG.get("last", "")
+        if last == "F01":
+            body = ("À valider avant F03 :\n"
+                    "• `timing.json` mot-à-mot produit par F01\n"
+                    "• les balises `miniature` sur la miniature")
+            nxt = "F03"
+        elif last == "F03":
+            body = ("À valider avant F04 (finalisation) :\n"
+                    "• le rendu vidéo (séquences + assemblage)\n"
+                    "• la qualité et la synchro")
+            nxt = "F04"
+        else:
+            body = "Rien à valider pour l'instant — lance d'abord /run F01."
+            nxt = "la suite"
+        _send(chat_id, f"*Gate humain*\n{body}\n\nRéponds /oui pour autoriser {nxt}, ou /non.")
+        return
+    if cmd == "/oui":
+        CONFIG.put("gate", "valide")
+        _send(chat_id, "✅ Gate validé. Tu peux lancer la frégate suivante.")
+        return
+    if cmd == "/non":
+        CONFIG.put("gate", "ouvert")
+        _send(chat_id, "❌ Gate rejeté.")
+        return
+
+    # --- /run F0X ------------------------------------------------------------
+    if cmd == "/run":
+        key, inputs = m.parse_run(text)
+        if not key:
+            _send(chat_id, "Usage : /run F01 | /run F03 [frames]")
+            return
+
+        if m.needs_gate(key) and CONFIG.get("gate") != "valide":
+            _send(chat_id, "⛔ Gate non validé. Fais /gate puis /oui avant cette frégate.")
+            return
+
+        # Génère / mémorise l'identité du run
+        run_id = CONFIG.get("run_id") or _new_run_id()
+        mode = CONFIG.get("mode", "gamma")
+
+        try:
+            gh = _gh()
+
+            # Verrou = statut GitHub RÉEL (se lève tout seul à la fin du run)
+            running = gh.busy_frigate()
+            if running:
+                _send(chat_id, f"⏳ {running} tourne déjà. Attends la fin (/statut).")
+                return
+
+            if key == "F01":
+                # GARDE : F01B a besoin de l'audio_clean.mp3 validé par F01A
+                audio_path = f"{mode}/F01_GRIMALDUS/F01A_CASTELLAN_AUDIO/OUT/audio_clean.mp3"
+                if not gh.file_exists(audio_path):
+                    _send(chat_id,
+                          "⛔ `audio_clean.mp3` introuvable :\n"
+                          f"`{audio_path}`\n\n"
+                          "→ Termine **F01A** d'abord (voix + validation des silences), "
+                          "puis dépose l'audio validé. F01B ne peut pas transcrire sans lui.")
+                    return
+                whisper_model = CONFIG.get("whisper_model", "medium")
+                rid = gh.dispatch("F01", {
+                    "run_id": run_id,
+                    "mode": mode,
+                    "whisper_model": whisper_model,
+                })
+                CONFIG.put("run_id", run_id)
+                CONFIG.put("last", "F01")
+                CONFIG.put("gate", "ouvert")   # nouveau timing => revalider
+                _send(chat_id,
+                      f"🔧 *F01B GRIMALDUS* lancé (Whisper {whisper_model}).\n"
+                      f"run_id : `{run_id}`\nRun GitHub : {rid}\n"
+                      f"→ /statut pour suivre, puis /gate.")
+
+            elif key == "F03":
+                engine = _engine()
+
+                if engine == "gemini":
+                    _send(chat_id,
+                          "🎬 Moteur *Gemini* : le rendu se fait dans l'ordinateur Gemini "
+                          "(séquences 1 min + assemblage FFmpeg). Aucun dispatch GitHub.")
+                    return
+
+                # total_frames : la VÉRITÉ est timing.meta.total_frames (même audio)
+                total_frames = inputs.get("total_frames") or CONFIG.get("total_frames")
+                auto = False
+                if not total_frames:
+                    tj = gh.read_json_file(
+                        f"{mode}/F01_GRIMALDUS/F01B_GRIMALDUS/OUT/timing.json")
+                    if tj:
+                        total_frames = (tj.get("meta") or {}).get("total_frames")
+                        auto = total_frames is not None
+
+                if not total_frames:
+                    _send(chat_id,
+                          "⚠️ `total_frames` introuvable (timing.json absent ou vide).\n"
+                          "Lance F01 d'abord, ou force : `/run F03 8030`.")
+                    return
+
+                rid = gh.dispatch("F03", {
+                    "run_id": run_id,
+                    "fps": "30",
+                    "composition": "CrusaderDelta",
+                    "total_frames": str(total_frames),
+                    "mode": mode,
+                })
+                CONFIG.put("run_id", run_id)
+                CONFIG.put("last", "F03")
+                CONFIG.put("total_frames", int(total_frames))
+                CONFIG.put("gate", "ouvert")   # le rendu devra être validé avant F04
+                src = " (lu depuis timing.json)" if auto else ""
+                _send(chat_id,
+                      f"🎬 *F03 SIGISMUND* lancé (moteur modal).\n"
+                      f"run_id : `{run_id}` · frames : {total_frames}{src}\n"
+                      f"Run GitHub : {rid}\n→ /statut pour suivre, puis /gate.")
+
+            elif key == "F04":
+                rid = gh.dispatch("F04", {"run_id": run_id, "mode": mode})
+                CONFIG.put("run_id", run_id)
+                CONFIG.put("last", "F04")
+                CONFIG.put("gate", "valide")   # dernier étage : F04+F05 enchaînés
+                _send(chat_id,
+                      f"🎞️ *F04 HELBRECHT* lancé (camouflage YouTube).\n"
+                      f"F05 LUTHER (strip métadonnées) s'exécute automatiquement après.\n"
+                      f"run_id : `{run_id}` · Run GitHub : {rid}\n→ /statut pour suivre.")
+
+        except Exception as exc:  # noqa: BLE001
+            _send(chat_id, f"❌ Erreur dispatch : {str(exc)[:300]}")
+        return
+
+    # --- /deploy -------------------------------------------------------------
+    if cmd == "/deploy":
+        try:
+            gh = _gh()
+            rid = gh.dispatch("DEPLOY", {"note": "deploy via telegram"})
+            _send(chat_id, f"🚀 Déploiement GitHub Actions → Modal lancé.\nRun GitHub : {rid}")
+        except Exception as exc:  # noqa: BLE001
+            _send(chat_id, f"❌ Erreur déploiement : {str(exc)[:300]}")
+        return
+
+    _send(chat_id, "Commande inconnue. Tape /aide.")
+
+
+# ── Fonction de traitement (spawned par le webhook) ──────────────────────────
+@app.function(image=image, secrets=[_secret], timeout=600)
+def process_update(update: dict) -> None:
+    allowed = os.environ.get("TELEGRAM_ALLOWED_USER_ID", "").strip()
+    msg = update.get("message") or {}
+    if not msg:
+        return
+    user = msg.get("from") or {}
+    uid = int(user.get("id", 0))
+    chat = int((msg.get("chat") or {}).get("id", uid))
+    text = msg.get("text", "") or ""
+    print(f"[process] uid={uid} text={text!r}", flush=True)
+
+    if allowed:
+        ok = str(uid) in [x.strip() for x in allowed.split(",") if x.strip()]
+        if not ok:
+            print("[process] utilisateur non autorisé", uid, flush=True)
+            return
+
+    try:
+        handle(text, chat)
+    except Exception as exc:  # noqa: BLE001
+        print("[process] handle erreur:", exc, flush=True)
+        try:
+            _send(chat, "Erreur interne : " + str(exc)[:300])
+        except Exception:  # noqa: BLE001
+            pass
+
+
+# ── Endpoint webhook (ASGI) ──────────────────────────────────────────────────
+@app.function(image=image, secrets=[_secret], timeout=120)
+@modal.asgi_app()
+def webhook():
+    from fastapi import FastAPI, Request
+    from fastapi.responses import JSONResponse
+
+    web = FastAPI()
+
+    @web.get("/")
+    def root():
+        return {"ok": True, "service": APP_NAME}
+
+    @web.post("/tg")
+    async def tg(request: Request):
+        try:
+            expected = await CONFIG.get.aio("tg_webhook_secret", "")
+        except Exception:  # noqa: BLE001
+            expected = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
+        if expected and request.headers.get("x-telegram-bot-api-secret-token", "") != expected:
+            return JSONResponse({"ok": False, "error": "bad secret"}, status_code=403)
+        try:
+            update = await request.json()
+        except Exception:  # noqa: BLE001
+            return JSONResponse({"ok": False, "error": "bad json"}, status_code=400)
+        print("[webhook] update", update.get("update_id"), "spawn...", flush=True)
+        await process_update.spawn.aio(update)
+        return {"ok": True}
+
+    return web
+
+
+# ── Outils de déploiement ────────────────────────────────────────────────────
+@app.function(image=image, secrets=[_secret], timeout=120)
+def register_webhook(web_url: str = "") -> dict:
+    """Pose le webhook Telegram depuis Modal (le token y est déjà)."""
+    import json
+    import secrets
+    import urllib.parse
+    import urllib.request
+
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        return {"ok": False, "error": "TELEGRAM_BOT_TOKEN absent du secret"}
+    wh_secret = CONFIG.get("tg_webhook_secret") or secrets.token_urlsafe(24)
+    CONFIG.put("tg_webhook_secret", wh_secret)
+    if not web_url:
+        web_url = webhook.get_web_url()
+    hook = web_url.rstrip("/") + "/tg"
+    q = urllib.parse.urlencode({"url": hook, "secret_token": wh_secret})
+    try:
+        with urllib.request.urlopen(
+            f"https://api.telegram.org/bot{token}/setWebhook?{q}", timeout=30
+        ) as r:
+            data = json.load(r)
+        return {"ok": bool(data.get("ok")), "url": hook, "desc": data.get("description", "")}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+
+
+@app.function(image=image, secrets=[_secret], timeout=60)
+def webhook_info() -> dict:
+    """État du webhook Telegram (debug)."""
+    import json
+    import urllib.request
+
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        return {"ok": False}
+    try:
+        with urllib.request.urlopen(
+            f"https://api.telegram.org/bot{token}/getWebhookInfo", timeout=20
+        ) as r:
+            return json.load(r)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}

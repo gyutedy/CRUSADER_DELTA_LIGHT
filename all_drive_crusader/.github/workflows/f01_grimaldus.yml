@@ -1,0 +1,131 @@
+name: F01 GRIMALDUS - Audio + Transcription
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Identifiant unique du run (ex: CRS_20240101_1200)"
+        required: true
+      mode:
+        description: "Mode de production (alpha|beta|gamma)"
+        required: false
+        default: "gamma"
+      skip_f01a:
+        description: "Skip F01A (silences already removed by operator)"
+        required: false
+        default: "false"
+
+jobs:
+  grimaldus:
+    name: "F01A (silences) + F01B (Whisper)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Vérification FFmpeg
+        run: |
+          if command -v ffmpeg >/dev/null 2>&1; then
+            echo "[FFMPEG] ✅ $(ffmpeg -version 2>&1 | head -1)"
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+
+      - name: Installer faster-whisper
+        run: pip install faster-whisper --quiet
+
+      - name: Copier audio depuis le repo
+        run: |
+          mkdir -p /tmp/f01_in /tmp/f01_out
+          cp ${{ github.event.inputs.mode }}/SHARED/IN/audio_raw.mp3 /tmp/f01_in/audio_raw.mp3
+          echo "[F01] audio_raw.mp3 copié depuis repo — $(du -h /tmp/f01_in/audio_raw.mp3 | cut -f1)"
+
+      - name: F01A - Suppression silences (auto)
+        if: ${{ github.event.inputs.skip_f01a != 'true' }}
+        run: |
+          python3 -c "
+          import sys, json, os
+          sys.path.insert(0, '${{ github.event.inputs.mode }}/F01_GRIMALDUS/F01A_CASTELLAN_AUDIO/CODEBASE')
+          from crs_f01a import remove_silences, detect_silences
+          os.makedirs('/tmp/f01_out', exist_ok=True)
+          print('[F01A] Suppression silences (-40dB)...')
+          remove_silences('/tmp/f01_in/audio_raw.mp3', '/tmp/f01_out/audio_clean.mp3', -40.0, 0.5)
+          silences = detect_silences('/tmp/f01_in/audio_raw.mp3', -40.0, 0.5)
+          with open('/tmp/f01_out/silence_map.json', 'w') as f:
+              json.dump({'silences': silences, 'silence_count': len(silences)}, f, indent=2)
+          print(f'[F01A] {len(silences)} silences supprimés - audio_clean.mp3 produit')
+          "
+
+      - name: F01A - Copier audio_clean depuis repo (operator decision)
+        if: ${{ github.event.inputs.skip_f01a == 'true' }}
+        run: |
+          MODE=${{ github.event.inputs.mode }}
+          F01A_OUT="${MODE}/F01_GRIMALDUS/F01A_CASTELLAN_AUDIO/OUT"
+          echo "[F01A] SKIP — Using operator-validated audio_clean.mp3 from repo"
+          cp "${F01A_OUT}/audio_clean.mp3" /tmp/f01_out/audio_clean.mp3
+          if [ -f "${F01A_OUT}/silence_map.json" ]; then
+            cp "${F01A_OUT}/silence_map.json" /tmp/f01_out/silence_map.json
+          else
+            echo '{"operator_mode": true}' > /tmp/f01_out/silence_map.json
+          fi
+          echo "[F01A] audio_clean.mp3 — $(du -h /tmp/f01_out/audio_clean.mp3 | cut -f1)"
+
+      - name: F01B - Transcription Whisper
+        run: |
+          python3 ${{ github.event.inputs.mode }}/F01_GRIMALDUS/F01B_GRIMALDUS/CODEBASE/crs_f01_grimaldus.py \
+            --input /tmp/f01_out \
+            --output /tmp/f01_out \
+            --model medium
+
+      - name: Vérifier les sorties F01
+        run: |
+          echo "[F01] Artefacts produits :"
+          for F in audio_clean.mp3 timing.json silence_map.json; do
+            if [ -f "/tmp/f01_out/$F" ]; then
+              echo "  ✅ $F - $(du -h /tmp/f01_out/$F | cut -f1)"
+            else
+              echo "  ❌ $F - ABSENT"
+              exit 1
+            fi
+          done
+          python3 -c "
+          import json
+          with open('/tmp/f01_out/timing.json') as f:
+              t = json.load(f)
+          meta  = t.get('meta', {})
+          words = t.get('words', [])
+          print(f'[F01B] Durée: {meta.get(\"duration_seconds\", \"?\")}s | Frames: {meta.get(\"total_frames\", \"?\")} | Mots: {len(words)}')
+          "
+
+      - name: Commit outputs vers F01 OUT
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          MODE=${{ github.event.inputs.mode }}
+          OUT_DIR="${MODE}/F01_GRIMALDUS/F01B_GRIMALDUS/OUT"
+          mkdir -p "${OUT_DIR}"
+          cp /tmp/f01_out/audio_clean.mp3 "${OUT_DIR}/"
+          cp /tmp/f01_out/timing.json "${OUT_DIR}/"
+          cp /tmp/f01_out/silence_map.json "${OUT_DIR}/"
+          
+          git config user.name "CRUSADER-CI"
+          git config user.email "ci@crusader"
+          git add "${OUT_DIR}/"
+          git commit -m "ci(F01): outputs ${{ github.event.inputs.run_id }} → OUT/"
+          git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:delta-test3
+
+      - name: Upload artefacts F01
+        uses: actions/upload-artifact@v4
+        with:
+          name: f01-output
+          path: |
+            /tmp/f01_out/audio_clean.mp3
+            /tmp/f01_out/timing.json
+            /tmp/f01_out/silence_map.json
+          retention-days: 7
+
