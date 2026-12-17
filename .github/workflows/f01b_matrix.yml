@@ -1,0 +1,136 @@
+name: F01B WHISPER — Matrix + Concat
+
+# Transcrit audio_clean.mp3 en timing.json via une MATRICE :
+#   split      : découpe l'audio en N chunks (ffmpeg segment)
+#   transcribe : 1 job PAR chunk (parallèle), Whisper sur chaque chunk
+#   concat     : recolle les chunk_*.json en décalant les temps -> timing.json
+#
+# Remplace le mono-job : plus rapide, et zéro dépendance Modal.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Identifiant du run (ex: CRS_20261217_1200)"
+        required: true
+      mode:
+        description: "Mode (gamma|delta)"
+        required: false
+        default: "gamma"
+      whisper_model:
+        description: "Modèle Whisper (tiny|base|small|medium|large-v3)"
+        required: false
+        default: "medium"
+      chunks:
+        description: "Nombre de chunks (parallélisme)"
+        required: false
+        default: "3"
+
+jobs:
+  split:
+    name: "Split audio en chunks"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: all_drive_crusader
+    permissions:
+      contents: read
+    outputs:
+      chunks_json: ${{ steps.split.outputs.chunks_json }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Split
+        id: split
+        run: |
+          MODE=${{ github.event.inputs.mode }}
+          N=${{ github.event.inputs.chunks }}
+          SRC="${MODE}/F01_GRIMALDUS/F01A_CASTELLAN_AUDIO/OUT/audio_clean.mp3"
+          [ -f "$SRC" ] || { echo "[split] audio introuvable : $SRC"; exit 1; }
+          mkdir -p /tmp/chunks
+          DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$SRC")
+          SEG=$(python3 -c "d=float('$DUR'); n=int('$N'); print(max(20.0, d/n))")
+          echo "[split] durée=${DUR}s, segment=${SEG}s, chunks=$N"
+          ffmpeg -hide_banner -loglevel error -i "$SRC" -f segment -segment_time "$SEG" -reset_timestamps 1 /tmp/chunks/chunk_%d.mp3
+          ls -1 /tmp/chunks
+          COUNT=$(ls /tmp/chunks/chunk_*.mp3 | wc -l)
+          CJ=$(python3 -c "import json; print(json.dumps(list(range($COUNT))))")
+          echo "chunks_json=$CJ" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunks
+          path: /tmp/chunks/
+
+  transcribe:
+    name: "Chunk ${{ matrix.chunk }}"
+    needs: split
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJSON(needs.split.outputs.chunks_json) }}
+    defaults:
+      run:
+        working-directory: all_drive_crusader
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: chunks
+          path: /tmp/chunks
+      - name: faster-whisper
+        run: pip install faster-whisper --quiet
+      - name: Whisper chunk ${{ matrix.chunk }}
+        run: |
+          MODE=${{ github.event.inputs.mode }}
+          I=${{ matrix.chunk }}
+          mkdir -p /tmp/in /tmp/out
+          cp "/tmp/chunks/chunk_${I}.mp3" /tmp/in/audio_clean.mp3
+          python3 "${MODE}/F01_GRIMALDUS/F01B_GRIMALDUS/CODEBASE/crs_f01_grimaldus.py" \
+            --input /tmp/in --output /tmp/out \
+            --model "${{ github.event.inputs.whisper_model }}" --fps 30
+          cp /tmp/out/timing.json "/tmp/out/chunk_${I}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunktiming-${{ matrix.chunk }}
+          path: /tmp/out/chunk_${{ matrix.chunk }}.json
+
+  concat:
+    name: "Concat -> timing.json"
+    needs: transcribe
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: all_drive_crusader
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "chunktiming-*"
+          path: /tmp/ct
+          merge-multiple: true
+      - name: Merge
+        run: |
+          MODE=${{ github.event.inputs.mode }}
+          python3 "${MODE}/F01_GRIMALDUS/F01B_GRIMALDUS/CODEBASE/merge_timing.py" \
+            --dir /tmp/ct --fps 30 --out /tmp/f01b_out/timing.json
+      - name: Commit timing.json
+        run: |
+          MODE=${{ github.event.inputs.mode }}
+          OUT="${MODE}/F01_GRIMALDUS/F01B_GRIMALDUS/OUT"
+          mkdir -p "$OUT"
+          cp /tmp/f01b_out/timing.json "$OUT/timing.json"
+          git config user.name "crusader"
+          git config user.email "crusader@local"
+          git add "$OUT/timing.json"
+          git commit -m "ci(F01B matrix): timing ${{ github.event.inputs.run_id }}" || echo "nothing"
+          git push || echo "push skip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timing-json
+          path: /tmp/f01b_out/timing.json

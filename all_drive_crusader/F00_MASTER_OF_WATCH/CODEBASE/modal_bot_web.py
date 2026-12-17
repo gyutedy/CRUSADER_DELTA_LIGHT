@@ -29,7 +29,7 @@ import os
 
 import modal
 
-APP_NAME = "crusader-bot"
+APP_NAME = "crusader-bot-v2"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 app = modal.App(APP_NAME)
@@ -91,8 +91,8 @@ def _engine() -> str:
 
 
 def _f01_engine() -> str:
-    """Moteur de F01 (Whisper) : 'modal' (défaut) ou 'gha' (GitHub Actions)."""
-    return CONFIG.get("f01_engine", "modal")
+    """Moteur de F01 (Whisper) : 'gha' (GitHub Actions, défaut) ou 'modal'."""
+    return CONFIG.get("f01_engine", "gha")
 
 
 def _new_run_id() -> str:
@@ -263,9 +263,11 @@ def handle(text: str, chat_id: int) -> None:
                     CONFIG.put("last", "F01")
                     CONFIG.put("gate", "ouvert")
                     _send(chat_id,
-                          f"🔧 *F01B GRIMALDUS* lancé (Whisper via GitHub, {whisper_model}).\n"
+                          f"🔧 *F01B (matrice GitHub Actions)* lancé (Whisper {whisper_model}).\n"
                           f"run_id : `{run_id}`\nRun GitHub : {rid}\n"
-                          f"→ /statut pour suivre, puis /gate.")
+                          f"→ split → chunks parallèles → concat.\n"
+                          f"Je t'enverrai *timing.json* ici dès que c'est prêt.")
+                    deliver_run.spawn(rid, "F01", chat_id)
                     return
 
                 # Variante MODAL : Whisper dans l'app crusader-whisper
@@ -396,32 +398,34 @@ def handle_audio(chat_id: int, msg: dict) -> None:
     """Reçoit un fichier audio envoyé sur Telegram et l'écrit comme audio_clean.mp3 du repo."""
     import httpx
 
-    doc = msg.get("document") or msg.get("audio") or msg.get("voice") or {}
-    fid = doc.get("file_id")
-    if not fid:
-        _send(chat_id, "Envoie l'audio en *fichier/document* pour remplacer audio_clean.mp3.")
-        return
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
     try:
-        with httpx.Client(timeout=120) as c:
+        doc = msg.get("document") or msg.get("audio") or msg.get("voice") or {}
+        fid = doc.get("file_id")
+        print(f"[audio] file_id ok={bool(fid)} size={doc.get('file_size')} name={doc.get('file_name')}", flush=True)
+        if not fid:
+            _send(chat_id, "Envoie l'audio en *fichier/document* (trombone) pour remplacer audio_clean.mp3.")
+            return
+        token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+        with httpx.Client(timeout=180) as c:
             g = c.get(f"https://api.telegram.org/bot{token}/getFile", params={"file_id": fid}).json()
+            print("[audio] getFile ok=", g.get("ok"), "desc=", g.get("description"), flush=True)
             fp = g["result"]["file_path"]
-            data = c.get(f"https://api.telegram.org/file/bot{token}/{fp}").content
+            r = c.get(f"https://api.telegram.org/file/bot{token}/{fp}")
+            data = r.content
+        print("[audio] téléchargé", len(data), "octets", flush=True)
+        mode = CONFIG.get("mode", "gamma")
+        path = f"{mode}/F01_GRIMALDUS/F01A_CASTELLAN_AUDIO/OUT/audio_clean.mp3"
+        ok = _gh().put_bytes(path, data, f"audio_clean.mp3 (upload Telegram {len(data)/1e6:.1f} Mo)")
+        print("[audio] put_bytes", ok, flush=True)
+        _send(chat_id,
+              f"✅ Audio reçu ({len(data) / 1e6:.1f} Mo). audio_clean.mp3 "
+              f"{'mis à jour dans le repo' if ok else '⚠️ écriture échouée'}.\n→ Tape /run F01.")
     except Exception as exc:  # noqa: BLE001
-        _send(chat_id, f"❌ Téléchargement échoué : {str(exc)[:200]}")
-        return
-    mb = len(data) / 1e6
-    mode = CONFIG.get("mode", "gamma")
-    path = f"{mode}/F01_GRIMALDUS/F01A_CASTELLAN_AUDIO/OUT/audio_clean.mp3"
-    try:
-        ok = _gh().put_bytes(path, data, f"audio_clean.mp3 (upload Telegram {mb:.1f} Mo)")
-    except Exception as exc:  # noqa: BLE001
-        _send(chat_id, f"❌ Écriture repo échouée : {str(exc)[:200]}")
-        return
-    _send(chat_id,
-          f"✅ Audio reçu ({mb:.1f} Mo). audio_clean.mp3 "
-          f"{'mis à jour dans le repo' if ok else '⚠️ écriture échouée'}.\n"
-          "→ Tape /run F01 pour lancer Whisper.")
+        print("[audio] EXCEPTION:", repr(exc), flush=True)
+        try:
+            _send(chat_id, f"❌ Audio erreur : {str(exc)[:300]}")
+        except Exception:  # noqa: BLE001
+            pass
 
 
 # ── Livraison d'un artifact F03/F04 (veille en fond, héberge + lien Telegram) ──
@@ -518,6 +522,7 @@ def process_update(update: dict) -> None:
 
     # Fichier audio envoyé -> devient audio_clean.mp3 du repo
     if msg.get("document") or msg.get("audio") or msg.get("voice"):
+        print("[process] fichier media recu — keys:", list(msg.keys()), flush=True)
         try:
             handle_audio(chat, msg)
         except Exception as exc:  # noqa: BLE001
@@ -610,3 +615,7 @@ def webhook_info() -> dict:
             return json.load(r)
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
+
+# build-marker: 1797519821
+
+# build-marker: 1797520189

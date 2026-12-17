@@ -21,7 +21,7 @@ API = "https://api.github.com"
 
 # Workflows des frégates pilotées (nom de fichier dans .github/workflows/)
 WORKFLOWS = {
-    "F01": "f01b_grimaldus.yml",  # F01B seul : Whisper sur audio_clean.mp3 -> timing.json (F01A = côté Gemini/viewer)
+    "F01": "f01b_matrix.yml",     # F01B matrice : split -> chunks Whisper parallèles -> concat timing.json
     "F03": "f03_render.yml",      # Remotion (Docker/Modal-like) -> vidéo
     "F04": "f04_helbrecht.yml",   # camouflage YouTube + F05 LUTHER (strip) -> clean_final.mp4
     "DEPLOY": "f00_deploy.yml",   # déploiement de CE bot sur Modal
