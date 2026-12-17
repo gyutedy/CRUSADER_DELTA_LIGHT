@@ -1,0 +1,481 @@
+name: F03 SIGISMUND - Remotion Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Identifiant unique du run (ex: f03-1717200000)"
+        required: true
+      fps:
+        description: "FPS de la composition"
+        required: false
+        default: "30"
+      composition:
+        description: "Nom de la composition Remotion"
+        required: false
+        default: "CrusaderShort"
+      total_frames:
+        description: "Nombre total de frames ? rendre"
+        required: true
+      mode:
+        description: "Mode de production (alpha|beta|gamma)"
+        required: false
+        default: "alpha"
+
+# ?????????????????????????????????????????????????????????????????????????????
+# ARCHITECTURE
+# Etape 1 : PREFLIGHT - 1 job, frames 0-9, timeout 6 min
+#            Go / No-Go avant de lancer 70 GB de compute
+# Etape 2 : RENDER   - 10 jobs parall?les (needs: preflight)
+#            ~7 GB RAM chacun = 70 GB total confirm?s
+# Etape 3 : CONCAT   - 1 job FFmpeg (needs: render)
+#            Assemblage final  artifact "resultat-final"
+# ?????????????????????????????????????????????????????????????????????????????
+
+jobs:
+
+  # ?? ETAPE 1 : PREFLIGHT ??????????????????????????????????????????????????????
+  preflight:
+    name: "Preflight (frames 0-9)"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: all_drive_crusader
+    container:
+      image: ghcr.io/${{ github.repository_owner }}/crusader-remotion:latest
+    timeout-minutes: 12
+
+    outputs:
+      go: ${{ steps.verdict.outputs.go }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup - deps + fonts depuis image
+        run: |
+          echo "=== PREFLIGHT RESSOURCES ==="
+          echo "Timestamp : $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "RAM       : $(cat /proc/meminfo | grep MemTotal | awk '{printf "%.1f GB", $2/1024/1024}')"
+          echo "CPU       : $(nproc) cores"
+          echo "Disk      : $(df -h / | tail -1 | awk '{print $4}') libre"
+          echo "Node      : $(node --version)"
+          chromium --version 2>/dev/null || chromium-browser --version 2>/dev/null || echo "chromium: path custom"
+          ffmpeg -version 2>&1 | head -1
+          echo "============================"
+
+          # Copier node_modules depuis l'image (pas de npm install)
+          cp -r $CRUSADER_DEPS/node_modules ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/
+          echo "[DEPS] node_modules : OK ($(du -sh ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/node_modules | cut -f1))"
+
+          # Beta : installer les paquets delta absents de l'image Docker
+          if [ "${{ github.event.inputs.mode }}" = "beta" ] || [ "${{ github.event.inputs.mode }}" = "gamma" ]; then
+            cd ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE
+            npm install --ignore-scripts 2>&1 | tail -5
+            cd -
+          fi
+
+          # V?rification + copie des polices via script - FAIL FAST si police manquante
+          bash ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/crs_f03_verify_fonts.sh ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/fonts
+
+      - name: T?l?charger assets depuis GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/assets
+          BASE_URL="https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.run_id }}"
+
+          echo "[ASSETS] T?l?chargement depuis : $BASE_URL"
+
+          for FNAME in timing.json roadmap.json audio_clean.mp3 images.zip thumbnail.png; do
+            if wget -q \
+              --header="Authorization: token $GH_TOKEN" \
+              -O "/tmp/assets/${FNAME}" \
+              "${BASE_URL}/${FNAME}" 2>/dev/null; then
+              SIZE=$(du -h "/tmp/assets/${FNAME}" | cut -f1)
+              echo "[ASSETS] ${FNAME} - ${SIZE}"
+            else
+              echo "[ASSETS] ${FNAME} - ECHEC (ignore)"
+              rm -f "/tmp/assets/${FNAME}"
+            fi
+          done
+
+          # Fallback: copier depuis le repo si les fichiers sont deja committes
+          MODE=${{ github.event.inputs.mode }}
+          [ ! -f /tmp/assets/timing.json ] && cp "${MODE}/F03_SIGISMUND/CODEBASE/public/timing.json" /tmp/assets/ 2>/dev/null || true
+          [ ! -f /tmp/assets/roadmap.json ] && cp "${MODE}/F03_SIGISMUND/CODEBASE/public/roadmap.json" /tmp/assets/ 2>/dev/null || true
+          # Fallback F01 OUT
+          [ ! -f /tmp/assets/timing.json ] && cp "${MODE}/F01_GRIMALDUS/F01B_GRIMALDUS/OUT/timing.json" /tmp/assets/ 2>/dev/null || true
+          [ ! -f /tmp/assets/audio_clean.mp3 ] && cp "${MODE}/F01_GRIMALDUS/F01B_GRIMALDUS/OUT/audio_clean.mp3" /tmp/assets/ 2>/dev/null || true
+
+          echo "[ASSETS] Contenu /tmp/assets/ :"
+          ls -lh /tmp/assets/
+
+          if [ -f /tmp/assets/images.zip ]; then
+            unzip -q /tmp/assets/images.zip -d /tmp/assets/
+            echo "[ASSETS] images.zip extrait : $(ls /tmp/assets/images/ 2>/dev/null | wc -l) images"
+          fi
+
+          mkdir -p ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public
+          cp /tmp/assets/timing.json     ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/ 2>/dev/null || true
+          cp /tmp/assets/roadmap.json    ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/ 2>/dev/null || true
+          cp /tmp/assets/audio_clean.mp3 ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/ 2>/dev/null || true
+          cp /tmp/assets/thumbnail.png   ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/ 2>/dev/null || true
+          if [ -d /tmp/assets/images ]; then
+            cp -r /tmp/assets/images/. ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/
+          fi
+
+          # FIX: Scene.jsx utilise staticFile("images/...") → besoin de public/images/
+          mkdir -p ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/images
+          cd ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public
+          for f in frame_*.png gif_*.gif custom_*.png custom_*.gif; do
+            [ -f "$f" ] && cp "$f" images/ 2>/dev/null || true
+          done
+          cd -
+          echo "[FIX] images/ subdirectory: $(ls ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/images/ 2>/dev/null | wc -l) files"
+
+          echo "[ASSETS] Contenu public/ :"
+          ls -lh ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/
+
+      - name: Preflight render (frames 0-9)
+        working-directory: ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE
+        run: |
+          CHROME=$(which chromium-browser 2>/dev/null || which chromium 2>/dev/null || echo "$CHROMIUM_PATH")
+
+          echo "[PREFLIGHT] Rendu PNG frames 0, 5, 9 (bypass encodage video - compositor hang fix)..."
+          mkdir -p /tmp/preflight_frames
+          START=$(date +%s)
+
+          for FRAME in 0 5 9; do
+            echo "[PREFLIGHT] Frame ${FRAME}..."
+            npx remotion still \
+              src/index.jsx \
+              "${{ github.event.inputs.composition }}" \
+              /tmp/preflight_frames/frame_${FRAME}.png \
+              --frame=${FRAME} \
+              --gl=swangle \
+              --timeout=60000 \
+              ${CHROME:+--browser-executable=$CHROME}
+            ls -lh /tmp/preflight_frames/frame_${FRAME}.png 2>/dev/null || echo "[PREFLIGHT] frame_${FRAME}.png ABSENT"
+          done
+
+          END=$(date +%s)
+          echo "[PREFLIGHT] Rendu termin? en $((END - START))s"
+          ls -lh /tmp/preflight_frames/
+
+      - name: Verdict Go / No-Go
+        id: verdict
+        run: |
+          OK=0
+          for FRAME in 0 5 9; do
+            F="/tmp/preflight_frames/frame_${FRAME}.png"
+            if [ -f "$F" ]; then
+              SIZE=$(stat -c%s "$F")
+              if [ "$SIZE" -gt 10000 ]; then
+                echo "[PREFLIGHT] ? Frame ${FRAME} OK - $(du -h $F | cut -f1)"
+                OK=$((OK + 1))
+              else
+                echo "[PREFLIGHT] ? Frame ${FRAME} trop petite (${SIZE} octets)"
+              fi
+            else
+              echo "[PREFLIGHT] ? Frame ${FRAME} absente"
+            fi
+          done
+          if [ "$OK" -ge 3 ]; then
+            echo "go=true" >> $GITHUB_OUTPUT
+            echo "[PREFLIGHT] ? GO - 3/3 frames valid?es"
+          else
+            echo "go=false" >> $GITHUB_OUTPUT
+            echo "[PREFLIGHT] ? NO-GO - ${OK}/3 frames valid?es"
+            exit 1
+          fi
+
+      - name: Upload preflight (validation visuelle)
+        uses: actions/upload-artifact@v4
+        with:
+          name: preflight-frames
+          path: /tmp/preflight_frames/
+          retention-days: 1
+
+
+  # ?? ETAPE 2 : 10 WORKERS EN PARALLELE ????????????????????????????????????????
+  render:
+    name: "Chunk ${{ matrix.chunk }}"
+    needs: preflight
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: all_drive_crusader
+    container:
+      image: ghcr.io/${{ github.repository_owner }}/crusader-remotion:latest
+    timeout-minutes: 30
+
+    strategy:
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      fail-fast: false   # Un chunk rat? ne tue pas les autres
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup - deps + fonts + ressources
+        run: |
+          echo "=== WORKER CHUNK ${{ matrix.chunk }} ==="
+          echo "Timestamp : $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "RAM total : $(cat /proc/meminfo | grep MemTotal | awk '{printf "%.1f GB", $2/1024/1024}')"
+          echo "RAM libre : $(cat /proc/meminfo | grep MemAvailable | awk '{printf "%.1f GB", $2/1024/1024}')"
+          echo "CPU       : $(nproc) cores"
+          echo "Disk      : $(df -h / | tail -1 | awk '{print $4}') libre"
+          echo "Node      : $(node --version)"
+          echo "======================================"
+
+          cp -r $CRUSADER_DEPS/node_modules ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/
+
+          # Beta : installer les paquets delta absents de l'image Docker
+          if [ "${{ github.event.inputs.mode }}" = "beta" ] || [ "${{ github.event.inputs.mode }}" = "gamma" ]; then
+            cd ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE
+            npm install --ignore-scripts 2>&1 | tail -5
+            cd -
+          fi
+
+          # V?rification + copie des polices via script - FAIL FAST si police manquante
+          bash ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/crs_f03_verify_fonts.sh ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/fonts
+
+      - name: T?l?charger assets depuis GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/assets
+          BASE_URL="https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.run_id }}"
+
+          for FNAME in timing.json roadmap.json audio_clean.mp3 images.zip thumbnail.png; do
+            if wget -q \
+              --header="Authorization: token $GH_TOKEN" \
+              -O "/tmp/assets/${FNAME}" \
+              "${BASE_URL}/${FNAME}" 2>/dev/null; then
+              SIZE=$(du -h "/tmp/assets/${FNAME}" | cut -f1)
+              echo "[ASSETS] ${FNAME} - ${SIZE} ?"
+            else
+              echo "[ASSETS] ${FNAME} - ECHEC (ignor?)"
+              rm -f "/tmp/assets/${FNAME}"
+            fi
+          done
+
+          if [ -f /tmp/assets/images.zip ]; then
+            unzip -q /tmp/assets/images.zip -d /tmp/assets/
+          fi
+
+          mkdir -p ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public
+          cp /tmp/assets/timing.json     ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/ 2>/dev/null || true
+          cp /tmp/assets/roadmap.json    ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/ 2>/dev/null || true
+          cp /tmp/assets/audio_clean.mp3 ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/ 2>/dev/null || true
+          cp /tmp/assets/thumbnail.png   ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/ 2>/dev/null || true
+          if [ -d /tmp/assets/images ]; then
+            cp -r /tmp/assets/images/. ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/
+          fi
+
+          # FIX: Scene.jsx utilise staticFile("images/...") → besoin de public/images/
+          mkdir -p ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/images
+          cd ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public
+          for f in frame_*.png gif_*.gif custom_*.png custom_*.gif; do
+            [ -f "$f" ] && cp "$f" images/ 2>/dev/null || true
+          done
+          cd -
+          echo "[FIX] images/ subdirectory: $(ls ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE/public/images/ 2>/dev/null | wc -l) files"
+
+      - name: Calculer la plage de frames
+        id: frames
+        run: |
+          CHUNK=${{ matrix.chunk }}
+          TOTAL=${{ github.event.inputs.total_frames }}
+          N=10
+          BASE=$((TOTAL / N))
+          START=$((CHUNK * BASE))
+          if [ "$CHUNK" -eq "$((N - 1))" ]; then
+            END=$((TOTAL - 1))
+          else
+            END=$((START + BASE - 1))
+          fi
+          COUNT=$((END - START + 1))
+          echo "start=$START" >> $GITHUB_OUTPUT
+          echo "end=$END"     >> $GITHUB_OUTPUT
+          echo "count=$COUNT" >> $GITHUB_OUTPUT
+          echo "[CHUNK $CHUNK] Frames $START  $END ($COUNT frames)"
+
+      - name: Render chunk
+        working-directory: ${{ github.event.inputs.mode }}/F03_SIGISMUND/CODEBASE
+        run: |
+          # Assertion finale - les polices doivent ?tre l? depuis le setup
+          FONT_COUNT=$(ls public/fonts/*.woff2 2>/dev/null | wc -l)
+          if [ "$FONT_COUNT" -lt 17 ]; then
+            echo "[FAIL] Polices manquantes dans public/fonts/ ($FONT_COUNT/17)"
+            echo "       crs_f03_verify_fonts.sh aurait d? ?chouer dans Setup"
+            exit 1
+          fi
+          echo "[FONTS] $FONT_COUNT/17 polices confirm?es - Render autoris?"
+
+          CHROME=$(which chromium-browser 2>/dev/null || which chromium 2>/dev/null || echo "$CHROMIUM_PATH")
+          START_TS=$(date +%s)
+
+          echo "[CHUNK ${{ matrix.chunk }}] D?but rendu - frames ${{ steps.frames.outputs.start }}-${{ steps.frames.outputs.end }}"
+
+          # ?? BYPASS COMPOSITOR - s?quence JPEG + FFmpeg (zero hang) ??????????????
+          FRAMES_DIR=/tmp/frames_${{ matrix.chunk }}
+          mkdir -p $FRAMES_DIR
+
+          npx remotion render \
+            src/index.jsx \
+            "${{ github.event.inputs.composition }}" \
+            $FRAMES_DIR \
+            --sequence \
+            --image-format=jpeg \
+            --gl=swangle \
+            --frames=${{ steps.frames.outputs.start }}-${{ steps.frames.outputs.end }} \
+            --concurrency=1 \
+            --timeout=60000 \
+            ${CHROME:+--browser-executable=$CHROME}
+
+          FRAME_COUNT=$(ls $FRAMES_DIR/*.jpeg 2>/dev/null | wc -l)
+          echo "[CHUNK ${{ matrix.chunk }}] $FRAME_COUNT frames JPEG rendues"
+
+          # Encoder JPEG  mp4 video-only (audio mux? au concat final)
+          ffmpeg -y \
+            -framerate ${{ github.event.inputs.fps }} \
+            -pattern_type glob -i "$FRAMES_DIR/*.jpeg" \
+            -c:v libx264 -preset fast -crf 18 \
+            -pix_fmt yuv420p \
+            /tmp/chunk_${{ matrix.chunk }}.mp4
+
+          END_TS=$(date +%s)
+          ELAPSED=$((END_TS - START_TS))
+          SIZE=$(du -h /tmp/chunk_${{ matrix.chunk }}.mp4 | cut -f1)
+          FPS_REAL=$(echo "${{ steps.frames.outputs.count }} $ELAPSED" | awk '{printf "%.1f", $1/$2}')
+          echo "[CHUNK ${{ matrix.chunk }}] ? Termin? en ${ELAPSED}s - ${SIZE} - ${FPS_REAL} fps r?els"
+
+      - name: Upload chunk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: /tmp/chunk_${{ matrix.chunk }}.mp4
+          retention-days: 1
+
+
+  # ?? ETAPE 3 : CONCAT FINAL ????????????????????????????????????????????????????
+  concat:
+    name: "Concat Final"
+    needs: render
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: all_drive_crusader
+    timeout-minutes: 20
+
+    steps:
+      - name: Setup FFmpeg
+        uses: FedericoCarboni/setup-ffmpeg@v3
+        with:
+          ffmpeg-version: release
+
+      - name: Checkout repo for audio fallback
+        uses: actions/checkout@v4
+
+      - name: Télécharger audio (release + fallback repo)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BASE_URL="https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.run_id }}"
+          wget -q \
+            --header="Authorization: token $GH_TOKEN" \
+            -O /tmp/audio_clean.mp3 \
+            "${BASE_URL}/audio_clean.mp3" && \
+            echo "[AUDIO] audio_clean.mp3 depuis release - $(du -h /tmp/audio_clean.mp3 | cut -f1)" || \
+            echo "[AUDIO] Release echoue, fallback repo..."
+
+          # Fallback: copier depuis le repo si la release a echoue
+          if [ ! -s /tmp/audio_clean.mp3 ]; then
+            echo "[AUDIO] Fallback: copie depuis le repo"
+            MODE=${{ github.event.inputs.mode }}
+            cp "${MODE}/F03_SIGISMUND/CODEBASE/public/audio_clean.mp3" /tmp/audio_clean.mp3 2>/dev/null || \
+            cp "${MODE}/F01_GRIMALDUS/F01B_GRIMALDUS/OUT/audio_clean.mp3" /tmp/audio_clean.mp3 2>/dev/null || \
+            echo "[AUDIO] Aucun audio trouve"
+          fi
+
+          if [ -s /tmp/audio_clean.mp3 ]; then
+            echo "[AUDIO] audio_clean.mp3 - $(du -h /tmp/audio_clean.mp3 | cut -f1) OK"
+          else
+            echo "[AUDIO] audio_clean.mp3 - ABSENT (video sans audio)"
+          fi
+      - name: T?l?charger tous les chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          merge-multiple: true
+          path: /tmp/chunks
+
+      - name: V?rifier les chunks
+        run: |
+          echo "[CONCAT] Chunks re?us :"
+          for i in 0 1 2 3 4 5 6 7 8 9; do
+            F="/tmp/chunks/chunk_${i}.mp4"
+            if [ -f "$F" ]; then
+              SIZE=$(du -h "$F" | cut -f1)
+              echo "  chunk_${i}.mp4 - ${SIZE} ?"
+            else
+              echo "  chunk_${i}.mp4 - ABSENT ?"
+              exit 1
+            fi
+          done
+
+      - name: Assemblage FFmpeg
+        run: |
+          for i in 0 1 2 3 4 5 6 7 8 9; do
+            echo "file '/tmp/chunks/chunk_${i}.mp4'" >> /tmp/concat_list.txt
+          done
+
+          echo "[CONCAT] Liste d'assemblage :"
+          cat /tmp/concat_list.txt
+
+          # Concat video-only (les chunks sont sans audio - encod?s via FFmpeg s?quence)
+          ffmpeg -y -f concat -safe 0 -i /tmp/concat_list.txt -c:v copy -an /tmp/short_render_video.mp4
+
+          # Muxer l'audio si disponible
+          if [ -f /tmp/audio_clean.mp3 ]; then
+            ffmpeg -y \
+              -i /tmp/short_render_video.mp4 \
+              -i /tmp/audio_clean.mp3 \
+              -c:v copy -c:a aac -b:a 192k \
+              -shortest \
+              /tmp/short_render.mp4
+            echo "[CONCAT] ? Audio mux? depuis audio_clean.mp3"
+          else
+            mv /tmp/short_render_video.mp4 /tmp/short_render.mp4
+            echo "[CONCAT] ?? Pas d'audio - vid?o video-only"
+          fi
+
+          SIZE=$(du -h /tmp/short_render.mp4 | cut -f1)
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 /tmp/short_render.mp4 2>/dev/null | xargs printf "%.1f")
+          echo "[CONCAT] ? short_render.mp4 - ${SIZE} - ${DURATION}s"
+
+
+      - name: Commit output vers F03 OUT
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          MODE=${{ github.event.inputs.mode }}
+          OUT_DIR="${MODE}/F03_SIGISMUND/OUT"
+          mkdir -p "${OUT_DIR}"
+          cp /tmp/short_render.mp4 "${OUT_DIR}/" 2>/dev/null || true
+          
+          git config user.name "CRUSADER-CI"
+          git config user.email "ci@crusader"
+          git add "${OUT_DIR}/"
+          git commit -m "ci(F03): short_render.mp4 -> OUT/" || echo "Nothing to commit"
+          git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:${{ github.ref_name }}
+
+      - name: Upload vid?o finale
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultat-final
+          path: /tmp/short_render.mp4
+          retention-days: 7

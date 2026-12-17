@@ -69,6 +69,23 @@ def _send(chat_id: int, text: str) -> None:
     })
 
 
+def _send_doc(chat_id: int, filename: str, data: bytes, caption: str = "") -> None:
+    """Envoie un fichier (output) sur Telegram dès qu'un livrable est prêt."""
+    import httpx
+
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+    url = f"https://api.telegram.org/bot{token}/sendDocument"
+    fields = {"chat_id": str(chat_id)}
+    if caption:
+        fields["caption"] = caption[:1000]
+    try:
+        with httpx.Client(timeout=180) as c:
+            c.post(url, data=fields, files={"document": (filename, data, "application/octet-stream")})
+        print(f"[tg] sendDocument {filename} OK ({len(data)} o)", flush=True)
+    except Exception as exc:  # noqa: BLE001
+        print("[tg] sendDocument erreur:", exc, flush=True)
+
+
 def _engine() -> str:
     return CONFIG.get("engine", "modal")
 
@@ -273,9 +290,9 @@ def handle(text: str, chat_id: int) -> None:
                     return
                 import json as _json
                 timing = res["timing"]
+                txt = _json.dumps(timing, ensure_ascii=False, indent=2)
                 out_path = f"{mode}/F01_GRIMALDUS/F01B_GRIMALDUS/OUT/timing.json"
-                wrote = gh.put_file(out_path, _json.dumps(timing, ensure_ascii=False, indent=2),
-                                    f"ci(F01B): timing via Modal {run_id}")
+                wrote = gh.put_file(out_path, txt, f"ci(F01B): timing via Modal {run_id}")
                 print(f"[F01] put_file wrote={wrote}", flush=True)
                 m = timing.get("meta", {})
                 CONFIG.put("run_id", run_id)
@@ -287,6 +304,9 @@ def handle(text: str, chat_id: int) -> None:
                       f"mots : {m.get('word_count')} · frames : {m.get('total_frames')} · langue : {m.get('language')}\n"
                       f"timing.json {'→ écrit dans le repo' if wrote else '⚠️ NON écrit (commit échoué)'}.\n"
                       f"→ /gate puis /run F03.")
+                # COPIE de l'output sur Telegram
+                _send_doc(chat_id, f"timing_{run_id}.json", txt.encode("utf-8"),
+                          caption=f"F01B timing.json — {m.get('word_count')} mots · {m.get('total_frames')} frames · {m.get('language')}")
 
             elif key == "F03":
                 engine = _engine()

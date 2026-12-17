@@ -1,0 +1,58 @@
+name: F00 — déploiement du bot CRUSADER sur Modal
+
+# Déploie le bot Telegram F00_MASTER_OF_WATCH sur Modal depuis GitHub (gratuit).
+# Déclenchable depuis le téléphone (app GitHub, ou commande Telegram /deploy).
+#
+# Secrets requis (Settings → Secrets → Actions) :
+#   MODAL_TOKEN_ID, MODAL_TOKEN_SECRET   (token du compte Modal cible)
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_ALLOWED_USER_ID
+#   GH_PAT                               (PAT scope repo+workflow, PAS le token éphémère)
+
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        description: "note libre (optionnel)"
+        required: false
+        default: ""
+      modal_token_id:
+        description: "ID du compte Modal cible (rotation) — sinon secrets"
+        required: false
+        default: ""
+      modal_token_secret:
+        description: "Secret du compte Modal cible (rotation) — sinon secrets"
+        required: false
+        default: ""
+      github_token:
+        description: "PAT GitHub durable (optionnel) — sinon secret"
+        required: false
+        default: ""
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install modal
+        run: pip install --quiet modal
+
+      - name: Deploy bot (Modal)
+        working-directory: F00_MASTER_OF_WATCH/CODEBASE
+        env:
+          MODAL_TOKEN_ID: ${{ inputs.modal_token_id || secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ inputs.modal_token_secret || secrets.MODAL_TOKEN_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ALLOWED_USER_ID: ${{ secrets.TELEGRAM_ALLOWED_USER_ID }}
+          GITHUB_TOKEN: ${{ inputs.github_token || secrets.GH_PAT }}
+          GITHUB_REPO: ${{ github.repository }}
+          GITHUB_REF: ${{ secrets.GITHUB_REF }}
+          PYTHONIOENCODING: utf-8
+          PYTHONUTF8: "1"
+        run: python deploy_all.py
