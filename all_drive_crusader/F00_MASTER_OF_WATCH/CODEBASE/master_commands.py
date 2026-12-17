@@ -26,6 +26,8 @@ COMMANDS = {
     "/aide":   "Liste des commandes",
     "/run":    "Lancer une frégate : /run F01 | /run F03 [frames] | /run F04",
     "/engine": "Choisir le moteur de F03 : /engine modal | /engine gemini",
+    "/f01":    "Où tourne Whisper : /f01 modal | /f01 gha",
+    "/token":  "Rotation compte Modal : /token ak-XXXX as-YYYY (puis /deploy)",
     "/gate":   "Afficher l'état à valider (timing + balises)",
     "/oui":    "Valider le gate et autoriser F03",
     "/non":    "Rejeter le gate (retour F01)",

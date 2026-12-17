@@ -173,6 +173,46 @@ class GithubActions:
         except Exception:  # noqa: BLE001
             return None
 
+    def read_file_bytes(self, path: str) -> bytes | None:
+        """Lit un fichier binaire du repo, même > 1 Mo (via l'API Git Blobs)."""
+        import base64
+
+        d = self._contents(path)
+        if not d or d.get("type") != "file":
+            return None
+        content = d.get("content", "")
+        if content:
+            try:
+                return base64.b64decode(content)
+            except Exception:  # noqa: BLE001
+                return None
+        sha = d.get("sha")
+        if not sha:
+            return None
+        try:
+            blob = self._req("GET", f"/repos/{self.repo}/git/blobs/{sha}")
+            return base64.b64decode(blob.get("content", ""))
+        except GithubError:
+            return None
+
+    def put_file(self, path: str, text: str, message: str = "update") -> bool:
+        """Écrit/écrase un fichier texte dans le repo (commit sur la branche)."""
+        import base64
+
+        payload = {
+            "message": message,
+            "content": base64.b64encode(text.encode("utf-8")).decode("ascii"),
+            "branch": self.ref,
+        }
+        existing = self._contents(path)
+        if existing and existing.get("sha"):
+            payload["sha"] = existing["sha"]
+        try:
+            self._req("PUT", f"/repos/{self.repo}/contents/{urllib.parse.quote(path)}", payload)
+            return True
+        except GithubError:
+            return False
+
 
 # Traduction d'un statut GitHub en texte court pour Telegram
 def human_status(st: dict | None) -> str:

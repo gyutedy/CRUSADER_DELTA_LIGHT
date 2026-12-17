@@ -73,6 +73,11 @@ def _engine() -> str:
     return CONFIG.get("engine", "modal")
 
 
+def _f01_engine() -> str:
+    """Moteur de F01 (Whisper) : 'modal' (défaut) ou 'gha' (GitHub Actions)."""
+    return CONFIG.get("f01_engine", "modal")
+
+
 def _new_run_id() -> str:
     import datetime
 
@@ -106,6 +111,7 @@ def handle(text: str, chat_id: int) -> None:
     if cmd in ("/statut", "/status"):
         lines = ["*Statut CRUSADER*",
                  f"Gate : {CONFIG.get('gate', 'ouvert')}",
+                 f"Moteur F01 : {_f01_engine()}",
                  f"Moteur F03 : {_engine()}",
                  f"Dernière frégate : {CONFIG.get('last', '—')}",
                  f"Dernier run_id : {CONFIG.get('run_id', '—')}", ""]
@@ -133,6 +139,35 @@ def handle(text: str, chat_id: int) -> None:
             return
         CONFIG.put("engine", choice)
         _send(chat_id, f"✅ Moteur F03 = *{choice}*.")
+        return
+
+    # --- /token ak-.. as-.. : rotation du compte Modal ---------------------
+    if cmd in ("/token", "/modal-token"):
+        parts = text.split()
+        ids = [p for p in parts[1:] if p.startswith("ak-")]
+        secs = [p for p in parts[1:] if p.startswith("as-")]
+        if not ids or not secs:
+            _send(chat_id,
+                  "Usage : /token ak-XXXX as-YYYY\n"
+                  "(modal.com → Settings → API Tokens → Create token)\n"
+                  "Ensuite /deploy pour redéployer la flotte sur ce compte.")
+            return
+        CONFIG.put("modal_token_id", ids[0])
+        CONFIG.put("modal_token_secret", secs[0])
+        _send(chat_id,
+              f"✅ Token Modal enregistré (ID {ids[0][:10]}…).\n"
+              "→ /deploy pour redéployer la flotte sur ce compte.")
+        return
+
+    # --- /f01 modal|gha : où tourne Whisper ---------------------------------
+    if cmd == "/f01":
+        parts = text.split()
+        choice = parts[1].lower() if len(parts) > 1 else ""
+        if choice not in ("modal", "gha"):
+            _send(chat_id, "Usage : /f01 modal | /f01 gha")
+            return
+        CONFIG.put("f01_engine", choice)
+        _send(chat_id, f"✅ Moteur F01 (Whisper) = *{choice}*.")
         return
 
     # --- /gate /oui /non -----------------------------------------------------
@@ -197,18 +232,54 @@ def handle(text: str, chat_id: int) -> None:
                           "puis dépose l'audio validé. F01B ne peut pas transcrire sans lui.")
                     return
                 whisper_model = CONFIG.get("whisper_model", "medium")
-                rid = gh.dispatch("F01", {
-                    "run_id": run_id,
-                    "mode": mode,
-                    "whisper_model": whisper_model,
-                })
+
+                if _f01_engine() == "gha":
+                    # Variante GitHub Actions (commit timing.json via le workflow)
+                    rid = gh.dispatch("F01", {
+                        "run_id": run_id,
+                        "mode": mode,
+                        "whisper_model": whisper_model,
+                    })
+                    CONFIG.put("run_id", run_id)
+                    CONFIG.put("last", "F01")
+                    CONFIG.put("gate", "ouvert")
+                    _send(chat_id,
+                          f"🔧 *F01B GRIMALDUS* lancé (Whisper via GitHub, {whisper_model}).\n"
+                          f"run_id : `{run_id}`\nRun GitHub : {rid}\n"
+                          f"→ /statut pour suivre, puis /gate.")
+                    return
+
+                # Variante MODAL : Whisper dans l'app crusader-transcribe
+                import base64 as _b64
+                raw = gh.read_file_bytes(audio_path)
+                if not raw:
+                    _send(chat_id, "⛔ Impossible de lire audio_clean.mp3 depuis le repo.")
+                    return
+                _send(chat_id, "🧠 Whisper sur Modal… (1–2 min)")
+                from modal import Function
+                fn = Function.from_name("crusader-transcribe", "transcribe_upload")
+                res = fn.remote(
+                    _b64.b64encode(raw).decode("ascii"),
+                    filename="audio_clean.mp3", model=whisper_model, fps=30,
+                )
+                if not res.get("ok"):
+                    _send(chat_id, f"❌ Whisper échec : {res.get('error', '?')}")
+                    return
+                import json as _json
+                timing = res["timing"]
+                out_path = f"{mode}/F01_GRIMALDUS/F01B_GRIMALDUS/OUT/timing.json"
+                wrote = gh.put_file(out_path, _json.dumps(timing, ensure_ascii=False, indent=2),
+                                    f"ci(F01B): timing via Modal {run_id}")
+                m = timing.get("meta", {})
                 CONFIG.put("run_id", run_id)
                 CONFIG.put("last", "F01")
-                CONFIG.put("gate", "ouvert")   # nouveau timing => revalider
+                CONFIG.put("gate", "ouvert")
+                CONFIG.put("total_frames", m.get("total_frames"))
                 _send(chat_id,
-                      f"🔧 *F01B GRIMALDUS* lancé (Whisper {whisper_model}).\n"
-                      f"run_id : `{run_id}`\nRun GitHub : {rid}\n"
-                      f"→ /statut pour suivre, puis /gate.")
+                      f"✅ *F01B* (Whisper Modal) terminé.\n"
+                      f"mots : {m.get('word_count')} · frames : {m.get('total_frames')} · langue : {m.get('language')}\n"
+                      f"timing.json {'→ écrit dans le repo' if wrote else '⚠️ NON écrit (commit échoué)'}.\n"
+                      f"→ /gate puis /run F03.")
 
             elif key == "F03":
                 engine = _engine()
@@ -266,12 +337,23 @@ def handle(text: str, chat_id: int) -> None:
             _send(chat_id, f"❌ Erreur dispatch : {str(exc)[:300]}")
         return
 
-    # --- /deploy -------------------------------------------------------------
+    # --- /deploy (rotation compte Modal incluse) -----------------------------
     if cmd == "/deploy":
         try:
             gh = _gh()
-            rid = gh.dispatch("DEPLOY", {"note": "deploy via telegram"})
-            _send(chat_id, f"🚀 Déploiement GitHub Actions → Modal lancé.\nRun GitHub : {rid}")
+            inputs = {"note": "deploy via telegram"}
+            tid = CONFIG.get("modal_token_id")
+            tsec = CONFIG.get("modal_token_secret")
+            if tid:
+                inputs["modal_token_id"] = tid
+            if tsec:
+                inputs["modal_token_secret"] = tsec
+            pat = os.environ.get("GITHUB_TOKEN", "")
+            if pat and not pat.startswith("ghs_"):
+                inputs["github_token"] = pat
+            rid = gh.dispatch("DEPLOY", inputs)
+            acct = f" (compte Modal {tid[:10]}…)" if tid else " (secrets du repo)"
+            _send(chat_id, f"🚀 Redéploiement lancé{acct}.\nRun GitHub : {rid}")
         except Exception as exc:  # noqa: BLE001
             _send(chat_id, f"❌ Erreur déploiement : {str(exc)[:300]}")
         return

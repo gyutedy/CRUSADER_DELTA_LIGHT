@@ -62,6 +62,12 @@ def ensure_secret():
          "--force", *kv])
 
 
+def deploy_transcribe():
+    print("[deploy] modal deploy modal_transcribe.py (app crusader-transcribe)")
+    out = run([sys.executable, "-m", "modal", "deploy", "modal_transcribe.py"])
+    print(out[-600:])
+
+
 def deploy():
     print("[deploy] modal deploy modal_bot_web.py")
     out = run([sys.executable, "-m", "modal", "deploy", "modal_bot_web.py"])
@@ -76,6 +82,7 @@ def set_webhook():
 
 if __name__ == "__main__":
     ensure_secret()
-    deploy()
+    deploy_transcribe()   # 1) l'app Whisper (appelée par le bot)
+    deploy()              # 2) le bot webhook
     set_webhook()
     print("\n✅ Bot CRUSADER déployé. Envoie /start à ton bot Telegram.")

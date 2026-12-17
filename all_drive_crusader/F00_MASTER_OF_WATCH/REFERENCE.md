@@ -85,6 +85,37 @@ Un token différent par projet (sinon HTTP 409).
    `{mode}/F01_GRIMALDUS/F01B_GRIMALDUS/OUT/timing.json` (même audio = même durée).
    Plus besoin de le taper (forçable par `/run F03 <frames>`).
 
+## Whisper sur Modal + rotation de compte (pattern MURUS)
+
+Deux apps Modal déployées par `deploy_all.py` :
+
+| App | Rôle |
+|---|---|
+| **`crusader-transcribe`** (`modal_transcribe.py`) | Whisper faster-whisper → `timing.json` (schéma `crusader.timing.v1`) |
+| **`crusader-bot-web`** (`modal_bot_web.py`) | le bot webhook Telegram |
+
+### Où tourne Whisper
+
+- **`/run F01` (défaut moteur `modal`)** : le bot lit `audio_clean.mp3` du repo (API Git Blobs),
+  l'envoie en base64 à `crusader-transcribe.transcribe_upload`, récupère `timing.json` et
+  **l'écrit dans le repo** à `{mode}/F01_GRIMALDUS/F01B_GRIMALDUS/OUT/timing.json`.
+- `/f01 gha` : bascule sur GitHub Actions (`f01b_grimaldus.yml`) à la place.
+- `/f01 modal` : revient au Whisper Modal.
+
+### Rotation de compte Modal (`/token` + `/deploy`)
+
+Quand un compte Modal gratuit épuise ses crédits :
+
+```
+/token ak-XXXX as-YYYY     → enregistre le token du NOUVEAU compte (Dict crusader-config)
+/deploy                    → redéploie transcribe + bot sur ce nouveau compte (GH Actions)
+```
+
+Le bot lit `modal_token_id` / `modal_token_secret` dans `crusader-config` et les passe en
+`inputs` du workflow `f00_deploy.yml`, qui les injecte en `MODAL_TOKEN_ID/SECRET` (surcharge
+prioritaire sur les secrets du repo). Un PAT durable (`GH_PAT`) est aussi passé pour recréer
+les secrets sur un compte neuf.
+
 ## Branche cible (`GITHUB_REF`)
 
 Le client GitHub lit/dispatche sur `GITHUB_REF` (env secret) — défaut `main`.
