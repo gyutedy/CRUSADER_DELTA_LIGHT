@@ -61,12 +61,25 @@ def _tg(method: str, params: dict) -> None:
 
 
 def _send(chat_id: int, text: str) -> None:
-    _tg("sendMessage", {
-        "chat_id": chat_id,
-        "text": text[:3900],
-        "parse_mode": "Markdown",
-        "disable_web_page_preview": True,
-    })
+    """Envoie un message. Essaie Markdown, replie en TEXTE BRUT si Telegram refuse
+    (ex: underscore de audio_clean.mp3 qui casse le Markdown -> message perdu)."""
+    import httpx
+
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    base = {"chat_id": chat_id, "text": text[:3900], "disable_web_page_preview": True}
+    try:
+        with httpx.Client(timeout=20) as c:
+            r = c.post(url, json={**base, "parse_mode": "Markdown"})
+            ok = False
+            try:
+                ok = bool(r.json().get("ok"))
+            except Exception:  # noqa: BLE001
+                ok = False
+            if not ok:
+                c.post(url, json=base)  # repli texte brut (toujours délivré)
+    except Exception as exc:  # noqa: BLE001
+        print("[tg] sendMessage erreur:", exc, flush=True)
 
 
 def _send_doc(chat_id: int, filename: str, data: bytes, caption: str = "") -> None:
@@ -402,6 +415,7 @@ def handle_audio(chat_id: int, msg: dict) -> None:
         doc = msg.get("document") or msg.get("audio") or msg.get("voice") or {}
         fid = doc.get("file_id")
         print(f"[audio] file_id ok={bool(fid)} size={doc.get('file_size')} name={doc.get('file_name')}", flush=True)
+        _send(chat_id, "📥 Audio reçu, je l'enregistre comme audio_clean.mp3 du repo…")
         if not fid:
             _send(chat_id, "Envoie l'audio en *fichier/document* (trombone) pour remplacer audio_clean.mp3.")
             return
@@ -418,8 +432,9 @@ def handle_audio(chat_id: int, msg: dict) -> None:
         ok = _gh().put_bytes(path, data, f"audio_clean.mp3 (upload Telegram {len(data)/1e6:.1f} Mo)")
         print("[audio] put_bytes", ok, flush=True)
         _send(chat_id,
-              f"✅ Audio reçu ({len(data) / 1e6:.1f} Mo). audio_clean.mp3 "
-              f"{'mis à jour dans le repo' if ok else '⚠️ écriture échouée'}.\n→ Tape /run F01.")
+              f"✅ Audio enregistré ({len(data) / 1e6:.1f} Mo) → `audio_clean.mp3` "
+              f"{'mis à jour (c\'est désormais l\'audio utilisé)' if ok else '⚠️ écriture ÉCHOUÉE'}.\n"
+              f"→ Tape `/run F01` pour transcrire.")
     except Exception as exc:  # noqa: BLE001
         print("[audio] EXCEPTION:", repr(exc), flush=True)
         try:
@@ -619,3 +634,7 @@ def webhook_info() -> dict:
 # build-marker: 1797519821
 
 # build-marker: 1797520189
+
+# marker 1797520960
+
+# marker 1797521368
