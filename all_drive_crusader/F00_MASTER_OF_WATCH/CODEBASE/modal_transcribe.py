@@ -19,7 +19,7 @@ import sys
 
 import modal
 
-APP_NAME = "crusader-transcribe"
+APP_NAME = "crusader-whisper"
 DEFAULT_MODEL = os.environ.get("WHISPER_MODEL", "medium")
 GPU_TYPE = os.environ.get("WHISPER_GPU", "cpu").strip()
 
@@ -39,7 +39,7 @@ FR_STOPWORDS = {
 
 
 def to_frames(seconds: float, fps: int) -> int:
-    return round(seconds * fps)
+    return int(round(float(seconds) * fps))
 
 
 def is_strong_word(word: str, duration: float, avg_duration: float) -> bool:
@@ -68,7 +68,7 @@ def _download_model():
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("ffmpeg")
-    .pip_install("faster-whisper==1.1.1")
+    .pip_install("faster-whisper", "requests")
     .run_function(_download_model, timeout=900)
 )
 
@@ -92,18 +92,39 @@ def _get_model(name: str):
     return _model
 
 
+def _load_wav_np(path: str):
+    """Décode l'audio en WAV mono 16 kHz via ffmpeg puis en tableau numpy float32.
+
+    Contourne PyAV (decode_audio de faster-whisper) qui plante selon la version d'av.
+    """
+    import subprocess
+    import wave
+
+    import numpy as np
+
+    wav = "/tmp/_f01b_decode.wav"
+    subprocess.run(
+        ["ffmpeg", "-y", "-i", path, "-ac", "1", "-ar", "16000", "-f", "wav", wav],
+        check=True, capture_output=True,
+    )
+    with wave.open(wav, "rb") as w:
+        frames = w.readframes(w.getnframes())
+    return np.frombuffer(frames, np.int16).astype(np.float32) / 32768.0
+
+
 def build_timing(audio_path: str, model_size: str, fps: int, language: str | None = None) -> dict:
     """Cœur de F01B : Whisper word-level -> timing.json (schéma crusader.timing.v1)."""
     model = _get_model(model_size)
+    audio = _load_wav_np(audio_path)   # tableau numpy -> pas de décodage PyAV
     segments_iter, info = model.transcribe(
-        audio_path,
+        audio,
         language=language,        # None = auto-détection
         word_timestamps=True,     # OBLIGATOIRE : timing mot par mot
         vad_filter=True,
         vad_parameters=dict(min_silence_duration_ms=300),
     )
 
-    duration_sec = info.duration
+    duration_sec = float(info.duration)
     total_frames = to_frames(duration_sec, fps)
 
     all_segments, all_words = [], []
@@ -113,15 +134,15 @@ def build_timing(audio_path: str, model_size: str, fps: int, language: str | Non
             for w in seg.words:
                 seg_words.append({
                     "word": w.word.strip(),
-                    "start": round(w.start, 4),
-                    "end": round(w.end, 4),
-                    "probability": round(float(w.probability), 4),
+                    "start": float(round(float(w.start), 4)),
+                    "end": float(round(float(w.end), 4)),
+                    "probability": float(round(float(w.probability), 4)),
                 })
         all_segments.append({
             "id": len(all_segments),
             "text": seg.text.strip(),
-            "start": round(seg.start, 4),
-            "end": round(seg.end, 4),
+            "start": float(round(float(seg.start), 4)),
+            "end": float(round(float(seg.end), 4)),
             "start_frame": to_frames(seg.start, fps),
             "end_frame": to_frames(seg.end, fps),
             "words": seg_words,
@@ -152,7 +173,7 @@ def build_timing(audio_path: str, model_size: str, fps: int, language: str | Non
         "schema_version": "crusader.timing.v1",
         "meta": {
             "fps": fps,
-            "duration_seconds": round(duration_sec, 4),
+            "duration_seconds": float(round(duration_sec, 4)),
             "total_frames": total_frames,
             "audio_path": os.path.basename(audio_path),
             "model": model_size,
@@ -191,6 +212,8 @@ def transcribe_upload(data_b64: str, filename: str = "audio_clean.mp3",
     with open(dest, "wb") as fh:
         fh.write(base64.b64decode(data_b64))
     timing = build_timing(dest, model, fps, language)
+    print(f"[transcribe_upload] OK {len(timing['words'])} mots / "
+          f"{len(timing['segments'])} segments / {timing['meta']['total_frames']} frames", flush=True)
     return {"ok": True, "timing": timing}
 
 
@@ -216,3 +239,9 @@ def warmup() -> dict:
     """Préchauffe le modèle (cold start)."""
     _get_model(DEFAULT_MODEL)
     return {"ok": True, "model": DEFAULT_MODEL, "gpu": GPU_TYPE or "cpu"}
+
+# build-marker: 1797504619 numpy-path
+
+# build-marker: 1797504732
+
+# build-marker: 1797505199

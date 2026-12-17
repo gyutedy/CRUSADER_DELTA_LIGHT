@@ -29,7 +29,7 @@ import os
 
 import modal
 
-APP_NAME = "crusader-bot-web"
+APP_NAME = "crusader-bot"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 app = modal.App(APP_NAME)
@@ -92,7 +92,9 @@ def _gh():
     repo = os.environ.get("GITHUB_REPO", DEFAULT_REPO)
     # Branche utilisée pour lire le repo ET dispatcher (CRUSADER delta = delta-test3)
     ref = os.environ.get("GITHUB_REF") or CONFIG.get("ref") or "main"
-    return GithubActions(token, repo, ref)
+    # Préfixe des fichiers si gamma/ n'est pas à la racine (ex: all_drive_crusader/)
+    prefix = os.environ.get("GITHUB_PREFIX", "")
+    return GithubActions(token, repo, ref, prefix)
 
 
 def handle(text: str, chat_id: int) -> None:
@@ -249,19 +251,23 @@ def handle(text: str, chat_id: int) -> None:
                           f"→ /statut pour suivre, puis /gate.")
                     return
 
-                # Variante MODAL : Whisper dans l'app crusader-transcribe
+                # Variante MODAL : Whisper dans l'app crusader-whisper
                 import base64 as _b64
+                print("[F01] read audio...", flush=True)
                 raw = gh.read_file_bytes(audio_path)
                 if not raw:
                     _send(chat_id, "⛔ Impossible de lire audio_clean.mp3 depuis le repo.")
                     return
+                print(f"[F01] audio lu {len(raw)} octets — send msg", flush=True)
                 _send(chat_id, "🧠 Whisper sur Modal… (1–2 min)")
                 from modal import Function
-                fn = Function.from_name("crusader-transcribe", "transcribe_upload")
+                fn = Function.from_name("crusader-whisper", "transcribe_upload")
+                print("[F01] remote() lance...", flush=True)
                 res = fn.remote(
                     _b64.b64encode(raw).decode("ascii"),
                     filename="audio_clean.mp3", model=whisper_model, fps=30,
                 )
+                print(f"[F01] remote() fini ok={res.get('ok')}", flush=True)
                 if not res.get("ok"):
                     _send(chat_id, f"❌ Whisper échec : {res.get('error', '?')}")
                     return
@@ -270,6 +276,7 @@ def handle(text: str, chat_id: int) -> None:
                 out_path = f"{mode}/F01_GRIMALDUS/F01B_GRIMALDUS/OUT/timing.json"
                 wrote = gh.put_file(out_path, _json.dumps(timing, ensure_ascii=False, indent=2),
                                     f"ci(F01B): timing via Modal {run_id}")
+                print(f"[F01] put_file wrote={wrote}", flush=True)
                 m = timing.get("meta", {})
                 CONFIG.put("run_id", run_id)
                 CONFIG.put("last", "F01")

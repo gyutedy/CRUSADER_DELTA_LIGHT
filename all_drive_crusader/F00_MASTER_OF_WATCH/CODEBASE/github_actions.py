@@ -35,10 +35,14 @@ class GithubError(RuntimeError):
 class GithubActions:
     """Client minimal de l'API GitHub Actions (dispatch + suivi)."""
 
-    def __init__(self, token: str, repo: str, ref: str = "main"):
+    def __init__(self, token: str, repo: str, ref: str = "main", prefix: str = ""):
         self.token = token.strip()
         self.repo = repo.strip()
         self.ref = ref
+        # Préfixe des chemins de fichiers dans le repo (ex: "all_drive_crusader/")
+        self.prefix = prefix.strip().strip("/")
+        if self.prefix:
+            self.prefix += "/"
 
     # --- bas niveau -----------------------------------------------------------
     def _req(self, method: str, path: str, data: dict | None = None):
@@ -118,14 +122,17 @@ class GithubActions:
         return None
 
     def latest_for(self, frigate: str) -> dict | None:
-        """Dernier run d'une frégate (avec son statut)."""
+        """Dernier run d'une frégate (avec son statut). Tolère l'absence de workflow (404)."""
         wf = WORKFLOWS.get(frigate.upper())
         if not wf:
             return None
-        data = self._req(
-            "GET",
-            f"/repos/{self.repo}/actions/workflows/{wf}/runs?per_page=1",
-        )
+        try:
+            data = self._req(
+                "GET",
+                f"/repos/{self.repo}/actions/workflows/{wf}/runs?per_page=1",
+            )
+        except GithubError:
+            return None
         runs = data.get("workflow_runs") or []
         if not runs:
             return None
@@ -141,10 +148,11 @@ class GithubActions:
 
     # --- lecture de fichiers du repo (garde + auto total_frames) ---------------
     def _contents(self, path: str) -> dict | None:
+        full = self.prefix + path
         try:
             return self._req(
                 "GET",
-                f"/repos/{self.repo}/contents/{urllib.parse.quote(path)}?ref={self.ref}",
+                f"/repos/{self.repo}/contents/{urllib.parse.quote(full)}?ref={self.ref}",
             )
         except GithubError:
             return None
@@ -207,8 +215,9 @@ class GithubActions:
         existing = self._contents(path)
         if existing and existing.get("sha"):
             payload["sha"] = existing["sha"]
+        full = self.prefix + path
         try:
-            self._req("PUT", f"/repos/{self.repo}/contents/{urllib.parse.quote(path)}", payload)
+            self._req("PUT", f"/repos/{self.repo}/contents/{urllib.parse.quote(full)}", payload)
             return True
         except GithubError:
             return False
