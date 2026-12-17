@@ -223,6 +223,31 @@ class GithubActions:
             return False
 
 
+    def list_artifacts(self, run_id: int) -> list:
+        """Liste les artifacts d'un run."""
+        try:
+            d = self._req("GET", f"/repos/{self.repo}/actions/runs/{run_id}/artifacts")
+            return d.get("artifacts", []) or []
+        except GithubError:
+            return []
+
+    def download_artifact_zip(self, artifact_id: int) -> bytes | None:
+        """Télécharge l'archive zip d'un artifact (suit la redirection signée)."""
+        req = urllib.request.Request(
+            f"{API}/repos/{self.repo}/actions/artifacts/{artifact_id}/zip",
+            headers={
+                "Authorization": f"Bearer {self.token}",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "crusader-master-of-watch",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                return r.read()
+        except Exception:  # noqa: BLE001
+            return None
+
+
 # Traduction d'un statut GitHub en texte court pour Telegram
 def human_status(st: dict | None) -> str:
     if not st:

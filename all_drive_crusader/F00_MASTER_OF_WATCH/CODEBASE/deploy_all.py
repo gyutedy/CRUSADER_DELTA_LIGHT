@@ -62,6 +62,12 @@ def ensure_secret():
          "--force", *kv])
 
 
+def deploy_files():
+    print("[deploy] modal deploy modal_files.py (app crusader-files)")
+    out = run([sys.executable, "-m", "modal", "deploy", "modal_files.py"])
+    print(out[-600:])
+
+
 def deploy_transcribe():
     print("[deploy] modal deploy modal_transcribe.py (app crusader-transcribe)")
     out = run([sys.executable, "-m", "modal", "deploy", "modal_transcribe.py"])
@@ -82,6 +88,7 @@ def set_webhook():
 
 if __name__ == "__main__":
     ensure_secret()
+    deploy_files()        # 0) serveur de fichiers (liens vidéo)
     deploy_transcribe()   # 1) l'app Whisper (appelée par le bot)
     deploy()              # 2) le bot webhook
     set_webhook()

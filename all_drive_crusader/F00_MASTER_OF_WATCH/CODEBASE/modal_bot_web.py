@@ -348,7 +348,9 @@ def handle(text: str, chat_id: int) -> None:
                 _send(chat_id,
                       f"🎬 *F03 SIGISMUND* lancé (moteur modal).\n"
                       f"run_id : `{run_id}` · frames : {total_frames}{src}\n"
-                      f"Run GitHub : {rid}\n→ /statut pour suivre, puis /gate.")
+                      f"Run GitHub : {rid}\n→ /statut pour suivre, puis /gate.\n"
+                      f"Je t'enverrai le *lien vidéo* ici dès que c'est prêt.")
+                deliver_run.spawn(rid, "F03", chat_id)
 
             elif key == "F04":
                 rid = gh.dispatch("F04", {"run_id": run_id, "mode": mode})
@@ -358,7 +360,9 @@ def handle(text: str, chat_id: int) -> None:
                 _send(chat_id,
                       f"🎞️ *F04 HELBRECHT* lancé (camouflage YouTube).\n"
                       f"F05 LUTHER (strip métadonnées) s'exécute automatiquement après.\n"
-                      f"run_id : `{run_id}` · Run GitHub : {rid}\n→ /statut pour suivre.")
+                      f"run_id : `{run_id}` · Run GitHub : {rid}\n→ /statut pour suivre.\n"
+                      f"Je t'enverrai le *clean_final.mp4* (lien) ici dès que c'est prêt.")
+                deliver_run.spawn(rid, "F04", chat_id)
 
         except Exception as exc:  # noqa: BLE001
             _send(chat_id, f"❌ Erreur dispatch : {str(exc)[:300]}")
@@ -386,6 +390,79 @@ def handle(text: str, chat_id: int) -> None:
         return
 
     _send(chat_id, "Commande inconnue. Tape /aide.")
+
+
+# ── Livraison d'un artifact F03/F04 (veille en fond, héberge + lien Telegram) ──
+@app.function(image=image, secrets=[_secret], timeout=10800)
+def deliver_run(gh_run_id: int, frigate: str, chat_id: int) -> None:
+    """Attend la fin d'un run GitHub Actions, récupère l'artifact, l'héberge
+    sur crusader-files et envoie le LIEN direct sur Telegram."""
+    import io
+    import time
+    import zipfile
+
+    import httpx
+
+    from github_actions import GithubActions
+
+    gh = GithubActions(os.environ.get("GITHUB_TOKEN", ""),
+                       os.environ.get("GITHUB_REPO", DEFAULT_REPO),
+                       os.environ.get("GITHUB_REF", "main"))
+    _send(chat_id, f"👀 {frigate} : je surveille le rendu, je te préviens dës qu'il est prêt.")
+
+    st = None
+    for _ in range(2500):  # ~ jusqu'à 2 h (poll 3 s)
+        st = gh.run_status(gh_run_id)
+        if st.get("status") == "completed":
+            break
+        time.sleep(3)
+
+    concl = (st or {}).get("conclusion")
+    url = (st or {}).get("html_url", "")
+    if concl != "success":
+        _send(chat_id, f"❌ *{frigate}* echec ({concl}).\n{url}")
+        return
+
+    arts = gh.list_artifacts(gh_run_id)
+    if not arts:
+        _send(chat_id, f"⚠️ *{frigate}* OK mais aucun artifact.")
+        return
+    art = max(arts, key=lambda a: a.get("size_in_bytes", 0))
+    raw = gh.download_artifact_zip(art["id"])
+    if not raw:
+        _send(chat_id, f"⚠️ *{frigate}* : artifact illisible.")
+        return
+
+    zf = zipfile.ZipFile(io.BytesIO(raw))
+    media = [n for n in zf.namelist() if n.lower().endswith((".mp4", ".mov", ".json"))]
+    if not media:
+        _send(chat_id, f"⚠️ *{frigate}* : pas de média dans l'artifact '{art['name']}'.")
+        return
+    media.sort(key=lambda n: zf.getinfo(n).file_size, reverse=True)
+    name = os.path.basename(media[0])
+    data = zf.read(media[0])
+    mb = len(data) / 1e6
+
+    # Hébergement sur crusader-files -> lien direct
+    link = ""
+    try:
+        base = modal.Function.from_name("crusader-files", "api").get_web_url().rstrip("/")
+        with httpx.Client(timeout=900) as c:
+            r = c.post(base + "/upload", files={"file": (name, data)})
+            if r.status_code == 200:
+                link = base + "/dl/" + name
+    except Exception as exc:  # noqa: BLE001
+        print("[deliver] upload erreur:", exc, flush=True)
+
+    msg = f"✅ *{frigate}* prêt — {name} ({mb:.1f} Mo)"
+    if link:
+        msg += f"\n🔗 {link}"
+    msg += f"\n{url}"
+    _send(chat_id, msg)
+
+    # Fichiers légers (json) -> aussi en pièce jointe directe
+    if len(data) <= 45 * 1024 * 1024 and name.lower().endswith(".json"):
+        _send_doc(chat_id, name, data, caption=f"{frigate} — {name}")
 
 
 # ── Fonction de traitement (spawned par le webhook) ──────────────────────────
