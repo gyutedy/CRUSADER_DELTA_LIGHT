@@ -81,8 +81,10 @@ jobs:
         with:
           name: chunks
           path: /tmp/chunks
+      - name: FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: faster-whisper
-        run: pip install faster-whisper --quiet
+        run: pip install faster-whisper numpy --quiet
       - name: Whisper chunk ${{ matrix.chunk }}
         run: |
           MODE=${{ github.event.inputs.mode }}
