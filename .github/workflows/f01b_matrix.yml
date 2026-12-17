@@ -90,11 +90,25 @@ jobs:
           MODE=${{ github.event.inputs.mode }}
           I=${{ matrix.chunk }}
           mkdir -p /tmp/in /tmp/out
-          cp "/tmp/chunks/chunk_${I}.mp3" /tmp/in/audio_clean.mp3
-          python3 "${MODE}/F01_GRIMALDUS/F01B_GRIMALDUS/CODEBASE/crs_f01_grimaldus.py" \
-            --input /tmp/in --output /tmp/out \
-            --model "${{ github.event.inputs.whisper_model }}" --fps 30
-          cp /tmp/out/timing.json "/tmp/out/chunk_${I}.json"
+          SRC="/tmp/chunks/chunk_${I}.mp3"
+          SZ=$(stat -c%s "$SRC" 2>/dev/null || echo 0)
+          echo "[chunk $I] taille=$SZ o"
+          # Chunk trop petit / résiduel -> JSON vide (n'échoue pas, offset préservé)
+          if [ "$SZ" -lt 3000 ]; then
+            echo "[chunk $I] trop petit -> chunk vide"
+            printf '{"meta":{"fps":30,"duration_seconds":0.0,"total_frames":0,"model":"void","language":"xx","word_count":0,"strong_word_count":0},"words":[],"segments":[]}' > "/tmp/out/chunk_${I}.json"
+            exit 0
+          fi
+          cp "$SRC" /tmp/in/audio_clean.mp3
+          if python3 "${MODE}/F01_GRIMALDUS/F01B_GRIMALDUS/CODEBASE/crs_f01_grimaldus.py" \
+               --input /tmp/in --output /tmp/out \
+               --model "${{ github.event.inputs.whisper_model }}" --fps 30; then
+            cp /tmp/out/timing.json "/tmp/out/chunk_${I}.json"
+          else
+            DUR=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$SRC" 2>/dev/null || echo 0)
+            echo "[chunk $I] whisper échoué -> chunk vide (durée $DUR)"
+            printf '{"meta":{"fps":30,"duration_seconds":%s,"total_frames":0,"model":"void","language":"xx","word_count":0,"strong_word_count":0},"words":[],"segments":[]}' "$DUR" > "/tmp/out/chunk_${I}.json"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: chunktiming-${{ matrix.chunk }}
