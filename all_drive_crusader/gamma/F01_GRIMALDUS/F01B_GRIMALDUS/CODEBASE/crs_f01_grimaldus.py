@@ -88,9 +88,27 @@ def transcribe(audio_path: str, model_size: str, fps: int) -> dict:
     print(f"[GRIMALDUS] Device : {device} / compute_type : {compute_type}")
     model = WhisperModel(model_size, device=device, compute_type=compute_type)
 
-    print(f"[GRIMALDUS] Transcription de : {audio_path}")
+    # Décodage via ffmpeg -> numpy (contourne un bug PyAV version-dépendant sur
+    # faster-whisper : decode_audio passe metadata_errors, refusé par certaines av).
+    print(f"[GRIMALDUS] Décodage audio (ffmpeg -> numpy) : {audio_path}")
+    import subprocess
+    import tempfile
+    import wave
+
+    import numpy as np
+
+    wav_path = tempfile.mktemp(suffix=".wav")
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", audio_path,
+         "-ac", "1", "-ar", "16000", "-f", "wav", wav_path],
+        check=True, capture_output=True,
+    )
+    with wave.open(wav_path, "rb") as _w:
+        audio = np.frombuffer(_w.readframes(_w.getnframes()), np.int16).astype(np.float32) / 32768.0
+
+    print("[GRIMALDUS] Transcription (Whisper)...")
     segments_iter, info = model.transcribe(
-        audio_path,
+        audio,
         language=None,           # Auto-détection de la langue
         word_timestamps=True,    # OBLIGATOIRE pour le timing mot par mot
         vad_filter=True,         # Filtre Voice Activity Detection
