@@ -1059,19 +1059,19 @@
     {
       "word": "built",
       "start": 68.198,
-      "end": 68.598,
+      "end": 68.618,
       "start_frame": 2046,
-      "end_frame": 2058,
-      "probability": 0.3075,
+      "end_frame": 2059,
+      "probability": 0.3004,
       "is_strong": false
     },
     {
       "word": "homes.",
-      "start": 68.598,
+      "start": 68.618,
       "end": 69.158,
-      "start_frame": 2058,
+      "start_frame": 2059,
       "end_frame": 2075,
-      "probability": 0.9922,
+      "probability": 0.9919,
       "is_strong": false
     },
     {
@@ -1080,7 +1080,7 @@
       "end": 70.598,
       "start_frame": 2104,
       "end_frame": 2118,
-      "probability": 0.9962,
+      "probability": 0.9961,
       "is_strong": true
     },
     {
@@ -1089,25 +1089,25 @@
       "end": 71.338,
       "start_frame": 2134,
       "end_frame": 2140,
-      "probability": 0.9933,
+      "probability": 0.9934,
       "is_strong": false
     },
     {
       "word": "term",
       "start": 71.338,
-      "end": 71.698,
+      "end": 71.738,
       "start_frame": 2140,
-      "end_frame": 2151,
-      "probability": 0.994,
+      "end_frame": 2152,
+      "probability": 0.9941,
       "is_strong": false
     },
     {
       "word": "minimal",
-      "start": 71.698,
+      "start": 71.738,
       "end": 72.338,
-      "start_frame": 2151,
+      "start_frame": 2152,
       "end_frame": 2170,
-      "probability": 0.0425,
+      "probability": 0.0244,
       "is_strong": true
     },
     {
@@ -1116,7 +1116,7 @@
       "end": 72.898,
       "start_frame": 2170,
       "end_frame": 2187,
-      "probability": 0.9788,
+      "probability": 0.9695,
       "is_strong": false
     },
     {
@@ -1134,52 +1134,52 @@
       "end": 74.938,
       "start_frame": 2243,
       "end_frame": 2248,
-      "probability": 0.99,
+      "probability": 0.9892,
       "is_strong": false
     },
     {
-      "word": "Category",
+      "word": "category",
       "start": 74.938,
-      "end": 75.398,
+      "end": 75.378,
       "start_frame": 2248,
-      "end_frame": 2262,
-      "probability": 0.7688,
+      "end_frame": 2261,
+      "probability": 0.3277,
       "is_strong": true
     },
     {
-      "word": "1",
-      "start": 75.398,
-      "end": 75.838,
-      "start_frame": 2262,
-      "end_frame": 2275,
-      "probability": 0.8913,
+      "word": "one",
+      "start": 75.378,
+      "end": 75.858,
+      "start_frame": 2261,
+      "end_frame": 2276,
+      "probability": 0.4481,
       "is_strong": false
     },
     {
       "word": "hurricane",
-      "start": 75.838,
-      "end": 76.378,
-      "start_frame": 2275,
-      "end_frame": 2291,
-      "probability": 0.8207,
+      "start": 75.858,
+      "end": 76.338,
+      "start_frame": 2276,
+      "end_frame": 2290,
+      "probability": 0.9708,
       "is_strong": true
     },
     {
       "word": "can",
-      "start": 76.378,
-      "end": 76.898,
-      "start_frame": 2291,
-      "end_frame": 2307,
-      "probability": 0.9957,
+      "start": 76.338,
+      "end": 76.878,
+      "start_frame": 2290,
+      "end_frame": 2306,
+      "probability": 0.9961,
       "is_strong": false
     },
     {
       "word": "topple",
-      "start": 76.898,
+      "start": 76.878,
       "end": 77.298,
-      "start_frame": 2307,
+      "start_frame": 2306,
       "end_frame": 2319,
-      "probability": 0.9975,
+      "probability": 0.9971,
       "is_strong": false
     },
     {
@@ -1188,16 +1188,16 @@
       "end": 77.698,
       "start_frame": 2319,
       "end_frame": 2331,
-      "probability": 0.9949,
+      "probability": 0.9963,
       "is_strong": false
     },
     {
       "word": "snap",
-      "start": 78.478,
+      "start": 78.498,
       "end": 78.618,
-      "start_frame": 2354,
+      "start_frame": 2355,
       "end_frame": 2359,
-      "probability": 0.9903,
+      "probability": 0.9913,
       "is_strong": false
     },
     {
@@ -1206,7 +1206,7 @@
       "end": 79.118,
       "start_frame": 2359,
       "end_frame": 2374,
-      "probability": 0.9703,
+      "probability": 0.974,
       "is_strong": false
     },
     {
@@ -1215,7 +1215,7 @@
       "end": 79.498,
       "start_frame": 2374,
       "end_frame": 2385,
-      "probability": 0.9012,
+      "probability": 0.916,
       "is_strong": false
     },
     {
@@ -1224,34 +1224,34 @@
       "end": 80.178,
       "start_frame": 2403,
       "end_frame": 2405,
-      "probability": 0.997,
+      "probability": 0.9955,
       "is_strong": false
     },
     {
       "word": "leave",
       "start": 80.178,
-      "end": 80.418,
+      "end": 80.398,
       "start_frame": 2405,
-      "end_frame": 2413,
-      "probability": 0.9948,
+      "end_frame": 2412,
+      "probability": 0.9954,
       "is_strong": false
     },
     {
       "word": "entire",
-      "start": 80.418,
-      "end": 81.118,
-      "start_frame": 2413,
+      "start": 80.398,
+      "end": 81.138,
+      "start_frame": 2412,
       "end_frame": 2434,
-      "probability": 0.9808,
+      "probability": 0.987,
       "is_strong": false
     },
     {
       "word": "regions",
-      "start": 81.118,
+      "start": 81.138,
       "end": 81.838,
       "start_frame": 2434,
       "end_frame": 2455,
-      "probability": 0.9943,
+      "probability": 0.9952,
       "is_strong": true
     },
     {
@@ -1260,25 +1260,25 @@
       "end": 82.278,
       "start_frame": 2455,
       "end_frame": 2468,
-      "probability": 0.9949,
+      "probability": 0.9952,
       "is_strong": true
     },
     {
       "word": "electricity",
       "start": 82.278,
-      "end": 82.878,
+      "end": 82.918,
       "start_frame": 2468,
-      "end_frame": 2486,
-      "probability": 0.9971,
+      "end_frame": 2488,
+      "probability": 0.9975,
       "is_strong": true
     },
     {
       "word": "for",
-      "start": 82.878,
+      "start": 82.918,
       "end": 83.378,
-      "start_frame": 2486,
+      "start_frame": 2488,
       "end_frame": 2501,
-      "probability": 0.9975,
+      "probability": 0.9979,
       "is_strong": false
     },
     {
@@ -1287,43 +1287,43 @@
       "end": 83.758,
       "start_frame": 2501,
       "end_frame": 2513,
-      "probability": 0.9987,
+      "probability": 0.9989,
       "is_strong": false
     },
     {
       "word": "Hurricane",
-      "start": 85.058,
+      "start": 85.118,
       "end": 85.618,
-      "start_frame": 2552,
+      "start_frame": 2554,
       "end_frame": 2569,
-      "probability": 0.9804,
+      "probability": 0.9728,
       "is_strong": true
     },
     {
       "word": "Dolly,",
       "start": 85.618,
-      "end": 86.258,
+      "end": 86.238,
       "start_frame": 2569,
-      "end_frame": 2588,
-      "probability": 0.8675,
+      "end_frame": 2587,
+      "probability": 0.8776,
       "is_strong": false
     },
     {
       "word": "in",
       "start": 86.498,
-      "end": 86.678,
+      "end": 86.698,
       "start_frame": 2595,
-      "end_frame": 2600,
-      "probability": 0.9982,
+      "end_frame": 2601,
+      "probability": 0.9984,
       "is_strong": false
     },
     {
       "word": "2008,",
-      "start": 86.678,
+      "start": 86.698,
       "end": 87.598,
-      "start_frame": 2600,
+      "start_frame": 2601,
       "end_frame": 2628,
-      "probability": 0.9967,
+      "probability": 0.9969,
       "is_strong": true
     },
     {
@@ -1332,7 +1332,7 @@
       "end": 88.198,
       "start_frame": 2642,
       "end_frame": 2646,
-      "probability": 0.995,
+      "probability": 0.9956,
       "is_strong": false
     },
     {
@@ -1341,25 +1341,25 @@
       "end": 88.778,
       "start_frame": 2646,
       "end_frame": 2663,
-      "probability": 0.9565,
+      "probability": 0.9677,
       "is_strong": true
     },
     {
       "word": "in",
       "start": 88.778,
-      "end": 89.138,
+      "end": 89.118,
       "start_frame": 2663,
       "end_frame": 2674,
-      "probability": 0.9988,
+      "probability": 0.9991,
       "is_strong": false
     },
     {
       "word": "Texas",
-      "start": 89.138,
+      "start": 89.118,
       "end": 89.558,
       "start_frame": 2674,
       "end_frame": 2687,
-      "probability": 0.997,
+      "probability": 0.9968,
       "is_strong": false
     },
     {
@@ -1368,7 +1368,7 @@
       "end": 90.058,
       "start_frame": 2687,
       "end_frame": 2702,
-      "probability": 0.9886,
+      "probability": 0.9957,
       "is_strong": false
     },
     {
@@ -1377,43 +1377,43 @@
       "end": 90.158,
       "start_frame": 2702,
       "end_frame": 2705,
-      "probability": 0.9882,
+      "probability": 0.9952,
       "is_strong": false
     },
     {
-      "word": "Category",
+      "word": "category",
       "start": 90.158,
-      "end": 90.658,
+      "end": 90.578,
       "start_frame": 2705,
-      "end_frame": 2720,
-      "probability": 0.9883,
+      "end_frame": 2717,
+      "probability": 0.9231,
       "is_strong": true
     },
     {
-      "word": "1",
-      "start": 90.658,
+      "word": "one,",
+      "start": 90.578,
       "end": 91.098,
-      "start_frame": 2720,
+      "start_frame": 2717,
       "end_frame": 2733,
-      "probability": 0.9621,
+      "probability": 0.8819,
       "is_strong": false
     },
     {
       "word": "and",
-      "start": 91.098,
-      "end": 91.798,
-      "start_frame": 2733,
-      "end_frame": 2754,
-      "probability": 0.4373,
+      "start": 91.598,
+      "end": 91.818,
+      "start_frame": 2748,
+      "end_frame": 2755,
+      "probability": 0.9971,
       "is_strong": false
     },
     {
       "word": "still",
-      "start": 91.798,
+      "start": 91.818,
       "end": 92.218,
-      "start_frame": 2754,
+      "start_frame": 2755,
       "end_frame": 2767,
-      "probability": 0.989,
+      "probability": 0.994,
       "is_strong": false
     },
     {
@@ -1422,61 +1422,61 @@
       "end": 92.778,
       "start_frame": 2767,
       "end_frame": 2783,
-      "probability": 0.9522,
+      "probability": 0.9702,
       "is_strong": false
     },
     {
       "word": "over",
       "start": 92.778,
-      "end": 93.058,
+      "end": 93.038,
       "start_frame": 2783,
-      "end_frame": 2792,
-      "probability": 0.9974,
+      "end_frame": 2791,
+      "probability": 0.9981,
       "is_strong": false
     },
     {
       "word": "$1",
-      "start": 93.058,
-      "end": 93.558,
-      "start_frame": 2792,
-      "end_frame": 2807,
-      "probability": 0.8504,
+      "start": 93.038,
+      "end": 93.538,
+      "start_frame": 2791,
+      "end_frame": 2806,
+      "probability": 0.8241,
       "is_strong": false
     },
     {
       "word": ".5",
-      "start": 93.558,
-      "end": 94.318,
-      "start_frame": 2807,
-      "end_frame": 2830,
-      "probability": 0.9971,
+      "start": 93.538,
+      "end": 94.298,
+      "start_frame": 2806,
+      "end_frame": 2829,
+      "probability": 0.9976,
       "is_strong": false
     },
     {
       "word": "billion",
-      "start": 94.318,
+      "start": 94.298,
       "end": 94.798,
-      "start_frame": 2830,
+      "start_frame": 2829,
       "end_frame": 2844,
-      "probability": 0.9157,
+      "probability": 0.9251,
       "is_strong": true
     },
     {
       "word": "in",
       "start": 94.798,
-      "end": 95.578,
+      "end": 95.598,
       "start_frame": 2844,
-      "end_frame": 2867,
-      "probability": 0.9807,
+      "end_frame": 2868,
+      "probability": 0.9875,
       "is_strong": false
     },
     {
       "word": "damage.",
-      "start": 95.578,
+      "start": 95.598,
       "end": 95.998,
-      "start_frame": 2867,
+      "start_frame": 2868,
       "end_frame": 2880,
-      "probability": 0.9952,
+      "probability": 0.9956,
       "is_strong": false
     },
     {
@@ -1485,7 +1485,7 @@
       "end": 97.158,
       "start_frame": 2880,
       "end_frame": 2915,
-      "probability": 0.0896,
+      "probability": 0.0785,
       "is_strong": true
     },
     {
@@ -1494,7 +1494,7 @@
       "end": 98.028,
       "start_frame": 2925,
       "end_frame": 2941,
-      "probability": 0.9313,
+      "probability": 0.9297,
       "is_strong": true
     },
     {
@@ -1503,7 +1503,7 @@
       "end": 98.448,
       "start_frame": 2941,
       "end_frame": 2953,
-      "probability": 0.9879,
+      "probability": 0.989,
       "is_strong": false
     },
     {
@@ -1512,7 +1512,7 @@
       "end": 98.608,
       "start_frame": 2953,
       "end_frame": 2958,
-      "probability": 0.9983,
+      "probability": 0.9984,
       "is_strong": false
     },
     {
@@ -1521,7 +1521,7 @@
       "end": 98.908,
       "start_frame": 2958,
       "end_frame": 2967,
-      "probability": 0.9989,
+      "probability": 0.9988,
       "is_strong": false
     },
     {
@@ -1539,7 +1539,7 @@
       "end": 100.088,
       "start_frame": 2981,
       "end_frame": 3003,
-      "probability": 0.9268,
+      "probability": 0.9387,
       "is_strong": true
     },
     {
@@ -1548,7 +1548,7 @@
       "end": 100.548,
       "start_frame": 3003,
       "end_frame": 3016,
-      "probability": 0.9972,
+      "probability": 0.9966,
       "is_strong": false
     },
     {
@@ -1557,25 +1557,25 @@
       "end": 100.728,
       "start_frame": 3016,
       "end_frame": 3022,
-      "probability": 0.974,
+      "probability": 0.9709,
       "is_strong": false
     },
     {
       "word": "category",
       "start": 100.728,
-      "end": 101.188,
+      "end": 101.168,
       "start_frame": 3022,
-      "end_frame": 3036,
-      "probability": 0.9687,
+      "end_frame": 3035,
+      "probability": 0.9651,
       "is_strong": true
     },
     {
       "word": "number.",
-      "start": 101.188,
+      "start": 101.168,
       "end": 101.628,
-      "start_frame": 3036,
+      "start_frame": 3035,
       "end_frame": 3049,
-      "probability": 0.993,
+      "probability": 0.9924,
       "is_strong": false
     }
   ],
@@ -2726,7 +2726,7 @@
     },
     {
       "id": 10,
-      "text": "built homes. However, the term minimal is misleading. A Category 1 hurricane can topple trees,",
+      "text": "built homes. However, the term minimal is misleading. A category one hurricane can topple trees,",
       "start": 68.198,
       "end": 77.698,
       "start_frame": 2046,
@@ -2735,19 +2735,19 @@
         {
           "word": "built",
           "start": 68.198,
-          "end": 68.598,
+          "end": 68.618,
           "start_frame": 2046,
-          "end_frame": 2058,
-          "probability": 0.3075,
+          "end_frame": 2059,
+          "probability": 0.3004,
           "is_strong": false
         },
         {
           "word": "homes.",
-          "start": 68.598,
+          "start": 68.618,
           "end": 69.158,
-          "start_frame": 2058,
+          "start_frame": 2059,
           "end_frame": 2075,
-          "probability": 0.9922,
+          "probability": 0.9919,
           "is_strong": false
         },
         {
@@ -2756,7 +2756,7 @@
           "end": 70.598,
           "start_frame": 2104,
           "end_frame": 2118,
-          "probability": 0.9962,
+          "probability": 0.9961,
           "is_strong": true
         },
         {
@@ -2765,25 +2765,25 @@
           "end": 71.338,
           "start_frame": 2134,
           "end_frame": 2140,
-          "probability": 0.9933,
+          "probability": 0.9934,
           "is_strong": false
         },
         {
           "word": "term",
           "start": 71.338,
-          "end": 71.698,
+          "end": 71.738,
           "start_frame": 2140,
-          "end_frame": 2151,
-          "probability": 0.994,
+          "end_frame": 2152,
+          "probability": 0.9941,
           "is_strong": false
         },
         {
           "word": "minimal",
-          "start": 71.698,
+          "start": 71.738,
           "end": 72.338,
-          "start_frame": 2151,
+          "start_frame": 2152,
           "end_frame": 2170,
-          "probability": 0.0425,
+          "probability": 0.0244,
           "is_strong": true
         },
         {
@@ -2792,7 +2792,7 @@
           "end": 72.898,
           "start_frame": 2170,
           "end_frame": 2187,
-          "probability": 0.9788,
+          "probability": 0.9695,
           "is_strong": false
         },
         {
@@ -2810,52 +2810,52 @@
           "end": 74.938,
           "start_frame": 2243,
           "end_frame": 2248,
-          "probability": 0.99,
+          "probability": 0.9892,
           "is_strong": false
         },
         {
-          "word": "Category",
+          "word": "category",
           "start": 74.938,
-          "end": 75.398,
+          "end": 75.378,
           "start_frame": 2248,
-          "end_frame": 2262,
-          "probability": 0.7688,
+          "end_frame": 2261,
+          "probability": 0.3277,
           "is_strong": true
         },
         {
-          "word": "1",
-          "start": 75.398,
-          "end": 75.838,
-          "start_frame": 2262,
-          "end_frame": 2275,
-          "probability": 0.8913,
+          "word": "one",
+          "start": 75.378,
+          "end": 75.858,
+          "start_frame": 2261,
+          "end_frame": 2276,
+          "probability": 0.4481,
           "is_strong": false
         },
         {
           "word": "hurricane",
-          "start": 75.838,
-          "end": 76.378,
-          "start_frame": 2275,
-          "end_frame": 2291,
-          "probability": 0.8207,
+          "start": 75.858,
+          "end": 76.338,
+          "start_frame": 2276,
+          "end_frame": 2290,
+          "probability": 0.9708,
           "is_strong": true
         },
         {
           "word": "can",
-          "start": 76.378,
-          "end": 76.898,
-          "start_frame": 2291,
-          "end_frame": 2307,
-          "probability": 0.9957,
+          "start": 76.338,
+          "end": 76.878,
+          "start_frame": 2290,
+          "end_frame": 2306,
+          "probability": 0.9961,
           "is_strong": false
         },
         {
           "word": "topple",
-          "start": 76.898,
+          "start": 76.878,
           "end": 77.298,
-          "start_frame": 2307,
+          "start_frame": 2306,
           "end_frame": 2319,
-          "probability": 0.9975,
+          "probability": 0.9971,
           "is_strong": false
         },
         {
@@ -2864,7 +2864,7 @@
           "end": 77.698,
           "start_frame": 2319,
           "end_frame": 2331,
-          "probability": 0.9949,
+          "probability": 0.9963,
           "is_strong": false
         }
       ]
@@ -2872,18 +2872,18 @@
     {
       "id": 11,
       "text": "snap power lines, and leave entire regions without electricity for days. Hurricane Dolly,",
-      "start": 78.478,
-      "end": 86.258,
-      "start_frame": 2354,
-      "end_frame": 2588,
+      "start": 78.498,
+      "end": 86.238,
+      "start_frame": 2355,
+      "end_frame": 2587,
       "words": [
         {
           "word": "snap",
-          "start": 78.478,
+          "start": 78.498,
           "end": 78.618,
-          "start_frame": 2354,
+          "start_frame": 2355,
           "end_frame": 2359,
-          "probability": 0.9903,
+          "probability": 0.9913,
           "is_strong": false
         },
         {
@@ -2892,7 +2892,7 @@
           "end": 79.118,
           "start_frame": 2359,
           "end_frame": 2374,
-          "probability": 0.9703,
+          "probability": 0.974,
           "is_strong": false
         },
         {
@@ -2901,7 +2901,7 @@
           "end": 79.498,
           "start_frame": 2374,
           "end_frame": 2385,
-          "probability": 0.9012,
+          "probability": 0.916,
           "is_strong": false
         },
         {
@@ -2910,34 +2910,34 @@
           "end": 80.178,
           "start_frame": 2403,
           "end_frame": 2405,
-          "probability": 0.997,
+          "probability": 0.9955,
           "is_strong": false
         },
         {
           "word": "leave",
           "start": 80.178,
-          "end": 80.418,
+          "end": 80.398,
           "start_frame": 2405,
-          "end_frame": 2413,
-          "probability": 0.9948,
+          "end_frame": 2412,
+          "probability": 0.9954,
           "is_strong": false
         },
         {
           "word": "entire",
-          "start": 80.418,
-          "end": 81.118,
-          "start_frame": 2413,
+          "start": 80.398,
+          "end": 81.138,
+          "start_frame": 2412,
           "end_frame": 2434,
-          "probability": 0.9808,
+          "probability": 0.987,
           "is_strong": false
         },
         {
           "word": "regions",
-          "start": 81.118,
+          "start": 81.138,
           "end": 81.838,
           "start_frame": 2434,
           "end_frame": 2455,
-          "probability": 0.9943,
+          "probability": 0.9952,
           "is_strong": true
         },
         {
@@ -2946,25 +2946,25 @@
           "end": 82.278,
           "start_frame": 2455,
           "end_frame": 2468,
-          "probability": 0.9949,
+          "probability": 0.9952,
           "is_strong": true
         },
         {
           "word": "electricity",
           "start": 82.278,
-          "end": 82.878,
+          "end": 82.918,
           "start_frame": 2468,
-          "end_frame": 2486,
-          "probability": 0.9971,
+          "end_frame": 2488,
+          "probability": 0.9975,
           "is_strong": true
         },
         {
           "word": "for",
-          "start": 82.878,
+          "start": 82.918,
           "end": 83.378,
-          "start_frame": 2486,
+          "start_frame": 2488,
           "end_frame": 2501,
-          "probability": 0.9975,
+          "probability": 0.9979,
           "is_strong": false
         },
         {
@@ -2973,32 +2973,32 @@
           "end": 83.758,
           "start_frame": 2501,
           "end_frame": 2513,
-          "probability": 0.9987,
+          "probability": 0.9989,
           "is_strong": false
         },
         {
           "word": "Hurricane",
-          "start": 85.058,
+          "start": 85.118,
           "end": 85.618,
-          "start_frame": 2552,
+          "start_frame": 2554,
           "end_frame": 2569,
-          "probability": 0.9804,
+          "probability": 0.9728,
           "is_strong": true
         },
         {
           "word": "Dolly,",
           "start": 85.618,
-          "end": 86.258,
+          "end": 86.238,
           "start_frame": 2569,
-          "end_frame": 2588,
-          "probability": 0.8675,
+          "end_frame": 2587,
+          "probability": 0.8776,
           "is_strong": false
         }
       ]
     },
     {
       "id": 12,
-      "text": "in 2008, made landfall in Texas as a Category 1 and still caused over $1.5 billion in damage.",
+      "text": "in 2008, made landfall in Texas as a category one, and still caused over $1.5 billion in damage.",
       "start": 86.498,
       "end": 95.998,
       "start_frame": 2595,
@@ -3007,19 +3007,19 @@
         {
           "word": "in",
           "start": 86.498,
-          "end": 86.678,
+          "end": 86.698,
           "start_frame": 2595,
-          "end_frame": 2600,
-          "probability": 0.9982,
+          "end_frame": 2601,
+          "probability": 0.9984,
           "is_strong": false
         },
         {
           "word": "2008,",
-          "start": 86.678,
+          "start": 86.698,
           "end": 87.598,
-          "start_frame": 2600,
+          "start_frame": 2601,
           "end_frame": 2628,
-          "probability": 0.9967,
+          "probability": 0.9969,
           "is_strong": true
         },
         {
@@ -3028,7 +3028,7 @@
           "end": 88.198,
           "start_frame": 2642,
           "end_frame": 2646,
-          "probability": 0.995,
+          "probability": 0.9956,
           "is_strong": false
         },
         {
@@ -3037,25 +3037,25 @@
           "end": 88.778,
           "start_frame": 2646,
           "end_frame": 2663,
-          "probability": 0.9565,
+          "probability": 0.9677,
           "is_strong": true
         },
         {
           "word": "in",
           "start": 88.778,
-          "end": 89.138,
+          "end": 89.118,
           "start_frame": 2663,
           "end_frame": 2674,
-          "probability": 0.9988,
+          "probability": 0.9991,
           "is_strong": false
         },
         {
           "word": "Texas",
-          "start": 89.138,
+          "start": 89.118,
           "end": 89.558,
           "start_frame": 2674,
           "end_frame": 2687,
-          "probability": 0.997,
+          "probability": 0.9968,
           "is_strong": false
         },
         {
@@ -3064,7 +3064,7 @@
           "end": 90.058,
           "start_frame": 2687,
           "end_frame": 2702,
-          "probability": 0.9886,
+          "probability": 0.9957,
           "is_strong": false
         },
         {
@@ -3073,43 +3073,43 @@
           "end": 90.158,
           "start_frame": 2702,
           "end_frame": 2705,
-          "probability": 0.9882,
+          "probability": 0.9952,
           "is_strong": false
         },
         {
-          "word": "Category",
+          "word": "category",
           "start": 90.158,
-          "end": 90.658,
+          "end": 90.578,
           "start_frame": 2705,
-          "end_frame": 2720,
-          "probability": 0.9883,
+          "end_frame": 2717,
+          "probability": 0.9231,
           "is_strong": true
         },
         {
-          "word": "1",
-          "start": 90.658,
+          "word": "one,",
+          "start": 90.578,
           "end": 91.098,
-          "start_frame": 2720,
+          "start_frame": 2717,
           "end_frame": 2733,
-          "probability": 0.9621,
+          "probability": 0.8819,
           "is_strong": false
         },
         {
           "word": "and",
-          "start": 91.098,
-          "end": 91.798,
-          "start_frame": 2733,
-          "end_frame": 2754,
-          "probability": 0.4373,
+          "start": 91.598,
+          "end": 91.818,
+          "start_frame": 2748,
+          "end_frame": 2755,
+          "probability": 0.9971,
           "is_strong": false
         },
         {
           "word": "still",
-          "start": 91.798,
+          "start": 91.818,
           "end": 92.218,
-          "start_frame": 2754,
+          "start_frame": 2755,
           "end_frame": 2767,
-          "probability": 0.989,
+          "probability": 0.994,
           "is_strong": false
         },
         {
@@ -3118,61 +3118,61 @@
           "end": 92.778,
           "start_frame": 2767,
           "end_frame": 2783,
-          "probability": 0.9522,
+          "probability": 0.9702,
           "is_strong": false
         },
         {
           "word": "over",
           "start": 92.778,
-          "end": 93.058,
+          "end": 93.038,
           "start_frame": 2783,
-          "end_frame": 2792,
-          "probability": 0.9974,
+          "end_frame": 2791,
+          "probability": 0.9981,
           "is_strong": false
         },
         {
           "word": "$1",
-          "start": 93.058,
-          "end": 93.558,
-          "start_frame": 2792,
-          "end_frame": 2807,
-          "probability": 0.8504,
+          "start": 93.038,
+          "end": 93.538,
+          "start_frame": 2791,
+          "end_frame": 2806,
+          "probability": 0.8241,
           "is_strong": false
         },
         {
           "word": ".5",
-          "start": 93.558,
-          "end": 94.318,
-          "start_frame": 2807,
-          "end_frame": 2830,
-          "probability": 0.9971,
+          "start": 93.538,
+          "end": 94.298,
+          "start_frame": 2806,
+          "end_frame": 2829,
+          "probability": 0.9976,
           "is_strong": false
         },
         {
           "word": "billion",
-          "start": 94.318,
+          "start": 94.298,
           "end": 94.798,
-          "start_frame": 2830,
+          "start_frame": 2829,
           "end_frame": 2844,
-          "probability": 0.9157,
+          "probability": 0.9251,
           "is_strong": true
         },
         {
           "word": "in",
           "start": 94.798,
-          "end": 95.578,
+          "end": 95.598,
           "start_frame": 2844,
-          "end_frame": 2867,
-          "probability": 0.9807,
+          "end_frame": 2868,
+          "probability": 0.9875,
           "is_strong": false
         },
         {
           "word": "damage.",
-          "start": 95.578,
+          "start": 95.598,
           "end": 95.998,
-          "start_frame": 2867,
+          "start_frame": 2868,
           "end_frame": 2880,
-          "probability": 0.9952,
+          "probability": 0.9956,
           "is_strong": false
         }
       ]
@@ -3191,7 +3191,7 @@
           "end": 97.158,
           "start_frame": 2880,
           "end_frame": 2915,
-          "probability": 0.0896,
+          "probability": 0.0785,
           "is_strong": true
         },
         {
@@ -3200,7 +3200,7 @@
           "end": 98.028,
           "start_frame": 2925,
           "end_frame": 2941,
-          "probability": 0.9313,
+          "probability": 0.9297,
           "is_strong": true
         },
         {
@@ -3209,7 +3209,7 @@
           "end": 98.448,
           "start_frame": 2941,
           "end_frame": 2953,
-          "probability": 0.9879,
+          "probability": 0.989,
           "is_strong": false
         },
         {
@@ -3218,7 +3218,7 @@
           "end": 98.608,
           "start_frame": 2953,
           "end_frame": 2958,
-          "probability": 0.9983,
+          "probability": 0.9984,
           "is_strong": false
         },
         {
@@ -3227,7 +3227,7 @@
           "end": 98.908,
           "start_frame": 2958,
           "end_frame": 2967,
-          "probability": 0.9989,
+          "probability": 0.9988,
           "is_strong": false
         },
         {
@@ -3245,7 +3245,7 @@
           "end": 100.088,
           "start_frame": 2981,
           "end_frame": 3003,
-          "probability": 0.9268,
+          "probability": 0.9387,
           "is_strong": true
         },
         {
@@ -3254,7 +3254,7 @@
           "end": 100.548,
           "start_frame": 3003,
           "end_frame": 3016,
-          "probability": 0.9972,
+          "probability": 0.9966,
           "is_strong": false
         },
         {
@@ -3263,25 +3263,25 @@
           "end": 100.728,
           "start_frame": 3016,
           "end_frame": 3022,
-          "probability": 0.974,
+          "probability": 0.9709,
           "is_strong": false
         },
         {
           "word": "category",
           "start": 100.728,
-          "end": 101.188,
+          "end": 101.168,
           "start_frame": 3022,
-          "end_frame": 3036,
-          "probability": 0.9687,
+          "end_frame": 3035,
+          "probability": 0.9651,
           "is_strong": true
         },
         {
           "word": "number.",
-          "start": 101.188,
+          "start": 101.168,
           "end": 101.628,
-          "start_frame": 3036,
+          "start_frame": 3035,
           "end_frame": 3049,
-          "probability": 0.993,
+          "probability": 0.9924,
           "is_strong": false
         }
       ]
