@@ -571,21 +571,21 @@
       "is_strong": false
     },
     {
-      "word": "Its",
+      "word": "its",
       "start": 34.315,
-      "end": 34.895,
+      "end": 34.915,
       "start_frame": 1029,
       "end_frame": 1047,
-      "probability": 0.53,
+      "probability": 0.2077,
       "is_strong": false
     },
     {
       "word": "name",
-      "start": 34.895,
+      "start": 34.915,
       "end": 35.135,
       "start_frame": 1047,
       "end_frame": 1054,
-      "probability": 0.9985,
+      "probability": 0.9974,
       "is_strong": false
     },
     {
@@ -594,7 +594,7 @@
       "end": 35.435,
       "start_frame": 1054,
       "end_frame": 1063,
-      "probability": 0.9943,
+      "probability": 0.9899,
       "is_strong": false
     },
     {
@@ -603,7 +603,7 @@
       "end": 35.935,
       "start_frame": 1063,
       "end_frame": 1078,
-      "probability": 0.997,
+      "probability": 0.9958,
       "is_strong": true
     },
     {
@@ -612,16 +612,16 @@
       "end": 36.675,
       "start_frame": 1078,
       "end_frame": 1100,
-      "probability": 0.9893,
+      "probability": 0.9906,
       "is_strong": true
     },
     {
       "word": "Since",
-      "start": 37.425,
+      "start": 37.105,
       "end": 37.765,
-      "start_frame": 1123,
+      "start_frame": 1113,
       "end_frame": 1133,
-      "probability": 0.9935,
+      "probability": 0.9929,
       "is_strong": false
     },
     {
@@ -639,34 +639,34 @@
       "end": 39.565,
       "start_frame": 1183,
       "end_frame": 1187,
-      "probability": 0.9947,
+      "probability": 0.9954,
       "is_strong": false
     },
     {
       "word": "90",
       "start": 39.565,
-      "end": 40.005,
+      "end": 40.025,
       "start_frame": 1187,
-      "end_frame": 1200,
-      "probability": 0.921,
+      "end_frame": 1201,
+      "probability": 0.9179,
       "is_strong": false
     },
     {
       "word": "names",
-      "start": 40.005,
-      "end": 40.525,
-      "start_frame": 1200,
+      "start": 40.025,
+      "end": 40.545,
+      "start_frame": 1201,
       "end_frame": 1216,
-      "probability": 0.9957,
+      "probability": 0.9962,
       "is_strong": false
     },
     {
       "word": "have",
-      "start": 40.525,
+      "start": 40.545,
       "end": 40.725,
       "start_frame": 1216,
       "end_frame": 1222,
-      "probability": 0.9738,
+      "probability": 0.9717,
       "is_strong": false
     },
     {
@@ -675,7 +675,7 @@
       "end": 40.865,
       "start_frame": 1222,
       "end_frame": 1226,
-      "probability": 0.9992,
+      "probability": 0.9993,
       "is_strong": false
     },
     {
@@ -684,7 +684,7 @@
       "end": 41.345,
       "start_frame": 1226,
       "end_frame": 1240,
-      "probability": 0.9893,
+      "probability": 0.9915,
       "is_strong": true
     },
     {
@@ -693,7 +693,7 @@
       "end": 41.585,
       "start_frame": 1240,
       "end_frame": 1248,
-      "probability": 0.9936,
+      "probability": 0.9959,
       "is_strong": false
     },
     {
@@ -702,7 +702,7 @@
       "end": 41.705,
       "start_frame": 1248,
       "end_frame": 1251,
-      "probability": 0.9962,
+      "probability": 0.995,
       "is_strong": false
     },
     {
@@ -711,16 +711,16 @@
       "end": 42.125,
       "start_frame": 1251,
       "end_frame": 1264,
-      "probability": 0.9851,
+      "probability": 0.9843,
       "is_strong": true
     },
     {
       "word": "list,",
       "start": 42.125,
-      "end": 42.545,
+      "end": 42.565,
       "start_frame": 1264,
-      "end_frame": 1276,
-      "probability": 0.7125,
+      "end_frame": 1277,
+      "probability": 0.7583,
       "is_strong": false
     },
     {
@@ -729,16 +729,16 @@
       "end": 43.425,
       "start_frame": 1291,
       "end_frame": 1303,
-      "probability": 0.9989,
+      "probability": 0.9991,
       "is_strong": true
     },
     {
       "word": "Katrina,",
       "start": 43.425,
-      "end": 44.005,
+      "end": 44.025,
       "start_frame": 1303,
-      "end_frame": 1320,
-      "probability": 0.8849,
+      "end_frame": 1321,
+      "probability": 0.8951,
       "is_strong": true
     },
     {
@@ -747,7 +747,7 @@
       "end": 45.105,
       "start_frame": 1345,
       "end_frame": 1353,
-      "probability": 0.993,
+      "probability": 0.9927,
       "is_strong": false
     },
     {
@@ -756,7 +756,7 @@
       "end": 46.045,
       "start_frame": 1375,
       "end_frame": 1381,
-      "probability": 0.9928,
+      "probability": 0.989,
       "is_strong": false
     },
     {
@@ -765,7 +765,7 @@
       "end": 46.425,
       "start_frame": 1381,
       "end_frame": 1393,
-      "probability": 0.9766,
+      "probability": 0.9745,
       "is_strong": false
     },
     {
@@ -774,7 +774,7 @@
       "end": 48.265,
       "start_frame": 1437,
       "end_frame": 1448,
-      "probability": 0.5981,
+      "probability": 0.5782,
       "is_strong": true
     },
     {
@@ -783,7 +783,7 @@
       "end": 49.125,
       "start_frame": 1448,
       "end_frame": 1474,
-      "probability": 0.7066,
+      "probability": 0.7173,
       "is_strong": false
     },
     {
@@ -792,17 +792,17 @@
       "end": 49.885,
       "start_frame": 1474,
       "end_frame": 1497,
-      "probability": 0.4224,
+      "probability": 0.3937,
       "is_strong": true
     },
     {
       "word": "A",
-      "start": 49.885,
-      "end": 51.165,
-      "start_frame": 1497,
-      "end_frame": 1535,
-      "probability": 0.4974,
-      "is_strong": true
+      "start": 51.935,
+      "end": 52.445,
+      "start_frame": 1558,
+      "end_frame": 1573,
+      "probability": 0.4184,
+      "is_strong": false
     },
     {
       "word": "Category",
@@ -810,7 +810,7 @@
       "end": 52.925,
       "start_frame": 1573,
       "end_frame": 1588,
-      "probability": 0.7795,
+      "probability": 0.7873,
       "is_strong": true
     },
     {
@@ -819,7 +819,7 @@
       "end": 53.505,
       "start_frame": 1588,
       "end_frame": 1605,
-      "probability": 0.9663,
+      "probability": 0.9638,
       "is_strong": false
     },
     {
@@ -828,7 +828,7 @@
       "end": 54.185,
       "start_frame": 1605,
       "end_frame": 1626,
-      "probability": 0.7959,
+      "probability": 0.7572,
       "is_strong": true
     },
     {
@@ -837,7 +837,7 @@
       "end": 54.865,
       "start_frame": 1626,
       "end_frame": 1646,
-      "probability": 0.981,
+      "probability": 0.9851,
       "is_strong": false
     },
     {
@@ -846,43 +846,43 @@
       "end": 55.385,
       "start_frame": 1646,
       "end_frame": 1662,
-      "probability": 0.9979,
+      "probability": 0.9977,
       "is_strong": true
     },
     {
       "word": "winds",
       "start": 55.385,
-      "end": 55.965,
+      "end": 55.985,
       "start_frame": 1662,
-      "end_frame": 1679,
-      "probability": 0.9874,
+      "end_frame": 1680,
+      "probability": 0.9875,
       "is_strong": false
     },
     {
       "word": "between",
-      "start": 55.965,
+      "start": 55.985,
       "end": 56.445,
-      "start_frame": 1679,
+      "start_frame": 1680,
       "end_frame": 1693,
-      "probability": 0.9981,
+      "probability": 0.9982,
       "is_strong": true
     },
     {
       "word": "74",
       "start": 56.445,
-      "end": 57.365,
+      "end": 57.385,
       "start_frame": 1693,
-      "end_frame": 1721,
-      "probability": 0.9568,
+      "end_frame": 1722,
+      "probability": 0.9575,
       "is_strong": true
     },
     {
       "word": "and",
-      "start": 57.365,
+      "start": 57.385,
       "end": 58.105,
-      "start_frame": 1721,
+      "start_frame": 1722,
       "end_frame": 1743,
-      "probability": 0.8289,
+      "probability": 0.907,
       "is_strong": false
     },
     {
@@ -891,25 +891,25 @@
       "end": 58.965,
       "start_frame": 1743,
       "end_frame": 1769,
-      "probability": 0.9887,
+      "probability": 0.9894,
       "is_strong": false
     },
     {
       "word": "miles",
       "start": 58.965,
-      "end": 59.585,
+      "end": 59.605,
       "start_frame": 1769,
       "end_frame": 1788,
-      "probability": 0.77,
+      "probability": 0.7691,
       "is_strong": false
     },
     {
       "word": "per",
-      "start": 59.585,
+      "start": 59.605,
       "end": 59.965,
       "start_frame": 1788,
       "end_frame": 1799,
-      "probability": 0.9827,
+      "probability": 0.9829,
       "is_strong": false
     },
     {
@@ -918,7 +918,7 @@
       "end": 60.305,
       "start_frame": 1799,
       "end_frame": 1809,
-      "probability": 0.9991,
+      "probability": 0.9989,
       "is_strong": false
     },
     {
@@ -927,8 +927,8 @@
       "end": 61.205,
       "start_frame": 1809,
       "end_frame": 1836,
-      "probability": 0.6911,
-      "is_strong": false
+      "probability": 0.7146,
+      "is_strong": true
     },
     {
       "word": "the",
@@ -936,7 +936,7 @@
       "end": 61.685,
       "start_frame": 1846,
       "end_frame": 1851,
-      "probability": 0.9873,
+      "probability": 0.9898,
       "is_strong": false
     },
     {
@@ -945,7 +945,7 @@
       "end": 62.145,
       "start_frame": 1851,
       "end_frame": 1864,
-      "probability": 0.3617,
+      "probability": 0.3532,
       "is_strong": true
     },
     {
@@ -954,16 +954,16 @@
       "end": 62.585,
       "start_frame": 1864,
       "end_frame": 1878,
-      "probability": 0.6828,
+      "probability": 0.6769,
       "is_strong": true
     },
     {
       "word": "scale,",
       "start": 62.585,
-      "end": 63.125,
+      "end": 63.145,
       "start_frame": 1878,
       "end_frame": 1894,
-      "probability": 0.8222,
+      "probability": 0.8234,
       "is_strong": false
     },
     {
@@ -972,7 +972,7 @@
       "end": 63.825,
       "start_frame": 1904,
       "end_frame": 1915,
-      "probability": 0.9874,
+      "probability": 0.9881,
       "is_strong": false
     },
     {
@@ -990,7 +990,7 @@
       "end": 64.545,
       "start_frame": 1918,
       "end_frame": 1936,
-      "probability": 0.995,
+      "probability": 0.9946,
       "is_strong": true
     },
     {
@@ -999,7 +999,7 @@
       "end": 64.905,
       "start_frame": 1936,
       "end_frame": 1947,
-      "probability": 0.9942,
+      "probability": 0.9964,
       "is_strong": false
     },
     {
@@ -1008,25 +1008,25 @@
       "end": 65.365,
       "start_frame": 1947,
       "end_frame": 1961,
-      "probability": 0.9768,
+      "probability": 0.9754,
       "is_strong": true
     },
     {
       "word": "minimal",
       "start": 65.365,
-      "end": 66.065,
+      "end": 66.045,
       "start_frame": 1961,
-      "end_frame": 1982,
-      "probability": 0.8829,
+      "end_frame": 1981,
+      "probability": 0.9103,
       "is_strong": true
     },
     {
       "word": "structural",
-      "start": 66.065,
+      "start": 66.045,
       "end": 66.985,
-      "start_frame": 1982,
+      "start_frame": 1981,
       "end_frame": 2010,
-      "probability": 0.9755,
+      "probability": 0.9749,
       "is_strong": true
     },
     {
@@ -1044,16 +1044,16 @@
       "end": 67.925,
       "start_frame": 2025,
       "end_frame": 2038,
-      "probability": 0.9905,
+      "probability": 0.9937,
       "is_strong": false
     },
     {
-      "word": "well",
+      "word": "well...",
       "start": 67.925,
       "end": 68.165,
       "start_frame": 2038,
       "end_frame": 2045,
-      "probability": 0.6998,
+      "probability": 0.4503,
       "is_strong": false
     },
     {
@@ -2190,28 +2190,28 @@
     },
     {
       "id": 5,
-      "text": "Its name is permanently retired.",
+      "text": "its name is permanently retired. Since 1954, over 90 names have been retired",
       "start": 34.315,
-      "end": 36.675,
+      "end": 41.345,
       "start_frame": 1029,
-      "end_frame": 1100,
+      "end_frame": 1240,
       "words": [
         {
-          "word": "Its",
+          "word": "its",
           "start": 34.315,
-          "end": 34.895,
+          "end": 34.915,
           "start_frame": 1029,
           "end_frame": 1047,
-          "probability": 0.53,
+          "probability": 0.2077,
           "is_strong": false
         },
         {
           "word": "name",
-          "start": 34.895,
+          "start": 34.915,
           "end": 35.135,
           "start_frame": 1047,
           "end_frame": 1054,
-          "probability": 0.9985,
+          "probability": 0.9974,
           "is_strong": false
         },
         {
@@ -2220,7 +2220,7 @@
           "end": 35.435,
           "start_frame": 1054,
           "end_frame": 1063,
-          "probability": 0.9943,
+          "probability": 0.9899,
           "is_strong": false
         },
         {
@@ -2229,7 +2229,7 @@
           "end": 35.935,
           "start_frame": 1063,
           "end_frame": 1078,
-          "probability": 0.997,
+          "probability": 0.9958,
           "is_strong": true
         },
         {
@@ -2238,26 +2238,16 @@
           "end": 36.675,
           "start_frame": 1078,
           "end_frame": 1100,
-          "probability": 0.9893,
+          "probability": 0.9906,
           "is_strong": true
-        }
-      ]
-    },
-    {
-      "id": 6,
-      "text": "Since 1954, over 90 names have been retired from the Atlantic list, including Katrina,",
-      "start": 37.425,
-      "end": 44.005,
-      "start_frame": 1123,
-      "end_frame": 1320,
-      "words": [
+        },
         {
           "word": "Since",
-          "start": 37.425,
+          "start": 37.105,
           "end": 37.765,
-          "start_frame": 1123,
+          "start_frame": 1113,
           "end_frame": 1133,
-          "probability": 0.9935,
+          "probability": 0.9929,
           "is_strong": false
         },
         {
@@ -2275,34 +2265,34 @@
           "end": 39.565,
           "start_frame": 1183,
           "end_frame": 1187,
-          "probability": 0.9947,
+          "probability": 0.9954,
           "is_strong": false
         },
         {
           "word": "90",
           "start": 39.565,
-          "end": 40.005,
+          "end": 40.025,
           "start_frame": 1187,
-          "end_frame": 1200,
-          "probability": 0.921,
+          "end_frame": 1201,
+          "probability": 0.9179,
           "is_strong": false
         },
         {
           "word": "names",
-          "start": 40.005,
-          "end": 40.525,
-          "start_frame": 1200,
+          "start": 40.025,
+          "end": 40.545,
+          "start_frame": 1201,
           "end_frame": 1216,
-          "probability": 0.9957,
+          "probability": 0.9962,
           "is_strong": false
         },
         {
           "word": "have",
-          "start": 40.525,
+          "start": 40.545,
           "end": 40.725,
           "start_frame": 1216,
           "end_frame": 1222,
-          "probability": 0.9738,
+          "probability": 0.9717,
           "is_strong": false
         },
         {
@@ -2311,7 +2301,7 @@
           "end": 40.865,
           "start_frame": 1222,
           "end_frame": 1226,
-          "probability": 0.9992,
+          "probability": 0.9993,
           "is_strong": false
         },
         {
@@ -2320,16 +2310,26 @@
           "end": 41.345,
           "start_frame": 1226,
           "end_frame": 1240,
-          "probability": 0.9893,
+          "probability": 0.9915,
           "is_strong": true
-        },
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "text": "from the Atlantic list, including Katrina, Harvey, and Maria.",
+      "start": 41.345,
+      "end": 46.425,
+      "start_frame": 1240,
+      "end_frame": 1393,
+      "words": [
         {
           "word": "from",
           "start": 41.345,
           "end": 41.585,
           "start_frame": 1240,
           "end_frame": 1248,
-          "probability": 0.9936,
+          "probability": 0.9959,
           "is_strong": false
         },
         {
@@ -2338,7 +2338,7 @@
           "end": 41.705,
           "start_frame": 1248,
           "end_frame": 1251,
-          "probability": 0.9962,
+          "probability": 0.995,
           "is_strong": false
         },
         {
@@ -2347,16 +2347,16 @@
           "end": 42.125,
           "start_frame": 1251,
           "end_frame": 1264,
-          "probability": 0.9851,
+          "probability": 0.9843,
           "is_strong": true
         },
         {
           "word": "list,",
           "start": 42.125,
-          "end": 42.545,
+          "end": 42.565,
           "start_frame": 1264,
-          "end_frame": 1276,
-          "probability": 0.7125,
+          "end_frame": 1277,
+          "probability": 0.7583,
           "is_strong": false
         },
         {
@@ -2365,35 +2365,25 @@
           "end": 43.425,
           "start_frame": 1291,
           "end_frame": 1303,
-          "probability": 0.9989,
+          "probability": 0.9991,
           "is_strong": true
         },
         {
           "word": "Katrina,",
           "start": 43.425,
-          "end": 44.005,
+          "end": 44.025,
           "start_frame": 1303,
-          "end_frame": 1320,
-          "probability": 0.8849,
+          "end_frame": 1321,
+          "probability": 0.8951,
           "is_strong": true
-        }
-      ]
-    },
-    {
-      "id": 7,
-      "text": "Harvey, and Maria.",
-      "start": 44.825,
-      "end": 46.425,
-      "start_frame": 1345,
-      "end_frame": 1393,
-      "words": [
+        },
         {
           "word": "Harvey,",
           "start": 44.825,
           "end": 45.105,
           "start_frame": 1345,
           "end_frame": 1353,
-          "probability": 0.993,
+          "probability": 0.9927,
           "is_strong": false
         },
         {
@@ -2402,7 +2392,7 @@
           "end": 46.045,
           "start_frame": 1375,
           "end_frame": 1381,
-          "probability": 0.9928,
+          "probability": 0.989,
           "is_strong": false
         },
         {
@@ -2411,18 +2401,18 @@
           "end": 46.425,
           "start_frame": 1381,
           "end_frame": 1393,
-          "probability": 0.9766,
+          "probability": 0.9745,
           "is_strong": false
         }
       ]
     },
     {
-      "id": 8,
-      "text": "Category 1 Hurricane A Category 1 hurricane has sustained",
+      "id": 7,
+      "text": "Category 1 Hurricane",
       "start": 47.905,
-      "end": 55.385,
+      "end": 49.885,
       "start_frame": 1437,
-      "end_frame": 1662,
+      "end_frame": 1497,
       "words": [
         {
           "word": "Category",
@@ -2430,7 +2420,7 @@
           "end": 48.265,
           "start_frame": 1437,
           "end_frame": 1448,
-          "probability": 0.5981,
+          "probability": 0.5782,
           "is_strong": true
         },
         {
@@ -2439,7 +2429,7 @@
           "end": 49.125,
           "start_frame": 1448,
           "end_frame": 1474,
-          "probability": 0.7066,
+          "probability": 0.7173,
           "is_strong": false
         },
         {
@@ -2448,17 +2438,27 @@
           "end": 49.885,
           "start_frame": 1474,
           "end_frame": 1497,
-          "probability": 0.4224,
+          "probability": 0.3937,
           "is_strong": true
-        },
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "text": "A Category 1 hurricane has sustained winds between 74 and 95 miles per hour.",
+      "start": 51.935,
+      "end": 60.305,
+      "start_frame": 1558,
+      "end_frame": 1809,
+      "words": [
         {
           "word": "A",
-          "start": 49.885,
-          "end": 51.165,
-          "start_frame": 1497,
-          "end_frame": 1535,
-          "probability": 0.4974,
-          "is_strong": true
+          "start": 51.935,
+          "end": 52.445,
+          "start_frame": 1558,
+          "end_frame": 1573,
+          "probability": 0.4184,
+          "is_strong": false
         },
         {
           "word": "Category",
@@ -2466,7 +2466,7 @@
           "end": 52.925,
           "start_frame": 1573,
           "end_frame": 1588,
-          "probability": 0.7795,
+          "probability": 0.7873,
           "is_strong": true
         },
         {
@@ -2475,7 +2475,7 @@
           "end": 53.505,
           "start_frame": 1588,
           "end_frame": 1605,
-          "probability": 0.9663,
+          "probability": 0.9638,
           "is_strong": false
         },
         {
@@ -2484,7 +2484,7 @@
           "end": 54.185,
           "start_frame": 1605,
           "end_frame": 1626,
-          "probability": 0.7959,
+          "probability": 0.7572,
           "is_strong": true
         },
         {
@@ -2493,7 +2493,7 @@
           "end": 54.865,
           "start_frame": 1626,
           "end_frame": 1646,
-          "probability": 0.981,
+          "probability": 0.9851,
           "is_strong": false
         },
         {
@@ -2502,53 +2502,43 @@
           "end": 55.385,
           "start_frame": 1646,
           "end_frame": 1662,
-          "probability": 0.9979,
+          "probability": 0.9977,
           "is_strong": true
-        }
-      ]
-    },
-    {
-      "id": 9,
-      "text": "winds between 74 and 95 miles per hour.",
-      "start": 55.385,
-      "end": 60.305,
-      "start_frame": 1662,
-      "end_frame": 1809,
-      "words": [
+        },
         {
           "word": "winds",
           "start": 55.385,
-          "end": 55.965,
+          "end": 55.985,
           "start_frame": 1662,
-          "end_frame": 1679,
-          "probability": 0.9874,
+          "end_frame": 1680,
+          "probability": 0.9875,
           "is_strong": false
         },
         {
           "word": "between",
-          "start": 55.965,
+          "start": 55.985,
           "end": 56.445,
-          "start_frame": 1679,
+          "start_frame": 1680,
           "end_frame": 1693,
-          "probability": 0.9981,
+          "probability": 0.9982,
           "is_strong": true
         },
         {
           "word": "74",
           "start": 56.445,
-          "end": 57.365,
+          "end": 57.385,
           "start_frame": 1693,
-          "end_frame": 1721,
-          "probability": 0.9568,
+          "end_frame": 1722,
+          "probability": 0.9575,
           "is_strong": true
         },
         {
           "word": "and",
-          "start": 57.365,
+          "start": 57.385,
           "end": 58.105,
-          "start_frame": 1721,
+          "start_frame": 1722,
           "end_frame": 1743,
-          "probability": 0.8289,
+          "probability": 0.907,
           "is_strong": false
         },
         {
@@ -2557,25 +2547,25 @@
           "end": 58.965,
           "start_frame": 1743,
           "end_frame": 1769,
-          "probability": 0.9887,
+          "probability": 0.9894,
           "is_strong": false
         },
         {
           "word": "miles",
           "start": 58.965,
-          "end": 59.585,
+          "end": 59.605,
           "start_frame": 1769,
           "end_frame": 1788,
-          "probability": 0.77,
+          "probability": 0.7691,
           "is_strong": false
         },
         {
           "word": "per",
-          "start": 59.585,
+          "start": 59.605,
           "end": 59.965,
           "start_frame": 1788,
           "end_frame": 1799,
-          "probability": 0.9827,
+          "probability": 0.9829,
           "is_strong": false
         },
         {
@@ -2584,14 +2574,14 @@
           "end": 60.305,
           "start_frame": 1799,
           "end_frame": 1809,
-          "probability": 0.9991,
+          "probability": 0.9989,
           "is_strong": false
         }
       ]
     },
     {
-      "id": 10,
-      "text": "On the SAFER Simpson scale, it is classified as causing minimal structural damage to well",
+      "id": 9,
+      "text": "On the SAFER Simpson scale, it is classified as causing minimal structural damage to well...",
       "start": 60.305,
       "end": 68.165,
       "start_frame": 1809,
@@ -2603,8 +2593,8 @@
           "end": 61.205,
           "start_frame": 1809,
           "end_frame": 1836,
-          "probability": 0.6911,
-          "is_strong": false
+          "probability": 0.7146,
+          "is_strong": true
         },
         {
           "word": "the",
@@ -2612,7 +2602,7 @@
           "end": 61.685,
           "start_frame": 1846,
           "end_frame": 1851,
-          "probability": 0.9873,
+          "probability": 0.9898,
           "is_strong": false
         },
         {
@@ -2621,7 +2611,7 @@
           "end": 62.145,
           "start_frame": 1851,
           "end_frame": 1864,
-          "probability": 0.3617,
+          "probability": 0.3532,
           "is_strong": true
         },
         {
@@ -2630,16 +2620,16 @@
           "end": 62.585,
           "start_frame": 1864,
           "end_frame": 1878,
-          "probability": 0.6828,
+          "probability": 0.6769,
           "is_strong": true
         },
         {
           "word": "scale,",
           "start": 62.585,
-          "end": 63.125,
+          "end": 63.145,
           "start_frame": 1878,
           "end_frame": 1894,
-          "probability": 0.8222,
+          "probability": 0.8234,
           "is_strong": false
         },
         {
@@ -2648,7 +2638,7 @@
           "end": 63.825,
           "start_frame": 1904,
           "end_frame": 1915,
-          "probability": 0.9874,
+          "probability": 0.9881,
           "is_strong": false
         },
         {
@@ -2666,7 +2656,7 @@
           "end": 64.545,
           "start_frame": 1918,
           "end_frame": 1936,
-          "probability": 0.995,
+          "probability": 0.9946,
           "is_strong": true
         },
         {
@@ -2675,7 +2665,7 @@
           "end": 64.905,
           "start_frame": 1936,
           "end_frame": 1947,
-          "probability": 0.9942,
+          "probability": 0.9964,
           "is_strong": false
         },
         {
@@ -2684,25 +2674,25 @@
           "end": 65.365,
           "start_frame": 1947,
           "end_frame": 1961,
-          "probability": 0.9768,
+          "probability": 0.9754,
           "is_strong": true
         },
         {
           "word": "minimal",
           "start": 65.365,
-          "end": 66.065,
+          "end": 66.045,
           "start_frame": 1961,
-          "end_frame": 1982,
-          "probability": 0.8829,
+          "end_frame": 1981,
+          "probability": 0.9103,
           "is_strong": true
         },
         {
           "word": "structural",
-          "start": 66.065,
+          "start": 66.045,
           "end": 66.985,
-          "start_frame": 1982,
+          "start_frame": 1981,
           "end_frame": 2010,
-          "probability": 0.9755,
+          "probability": 0.9749,
           "is_strong": true
         },
         {
@@ -2720,22 +2710,22 @@
           "end": 67.925,
           "start_frame": 2025,
           "end_frame": 2038,
-          "probability": 0.9905,
+          "probability": 0.9937,
           "is_strong": false
         },
         {
-          "word": "well",
+          "word": "well...",
           "start": 67.925,
           "end": 68.165,
           "start_frame": 2038,
           "end_frame": 2045,
-          "probability": 0.6998,
+          "probability": 0.4503,
           "is_strong": false
         }
       ]
     },
     {
-      "id": 11,
+      "id": 10,
       "text": "built homes. However, the term minimal is misleading. A Category 1 hurricane can topple trees,",
       "start": 68.198,
       "end": 77.698,
@@ -2880,7 +2870,7 @@
       ]
     },
     {
-      "id": 12,
+      "id": 11,
       "text": "snap power lines, and leave entire regions without electricity for days. Hurricane Dolly,",
       "start": 78.478,
       "end": 86.258,
@@ -3007,7 +2997,7 @@
       ]
     },
     {
-      "id": 13,
+      "id": 12,
       "text": "in 2008, made landfall in Texas as a Category 1 and still caused over $1.5 billion in damage.",
       "start": 86.498,
       "end": 95.998,
@@ -3188,7 +3178,7 @@
       ]
     },
     {
-      "id": 14,
+      "id": 13,
       "text": "No hurricane should be taken lightly because of its category number.",
       "start": 95.998,
       "end": 101.628,
