@@ -392,6 +392,38 @@ def handle(text: str, chat_id: int) -> None:
     _send(chat_id, "Commande inconnue. Tape /aide.")
 
 
+def handle_audio(chat_id: int, msg: dict) -> None:
+    """Reçoit un fichier audio envoyé sur Telegram et l'écrit comme audio_clean.mp3 du repo."""
+    import httpx
+
+    doc = msg.get("document") or msg.get("audio") or msg.get("voice") or {}
+    fid = doc.get("file_id")
+    if not fid:
+        _send(chat_id, "Envoie l'audio en *fichier/document* pour remplacer audio_clean.mp3.")
+        return
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+    try:
+        with httpx.Client(timeout=120) as c:
+            g = c.get(f"https://api.telegram.org/bot{token}/getFile", params={"file_id": fid}).json()
+            fp = g["result"]["file_path"]
+            data = c.get(f"https://api.telegram.org/file/bot{token}/{fp}").content
+    except Exception as exc:  # noqa: BLE001
+        _send(chat_id, f"❌ Téléchargement échoué : {str(exc)[:200]}")
+        return
+    mb = len(data) / 1e6
+    mode = CONFIG.get("mode", "gamma")
+    path = f"{mode}/F01_GRIMALDUS/F01A_CASTELLAN_AUDIO/OUT/audio_clean.mp3"
+    try:
+        ok = _gh().put_bytes(path, data, f"audio_clean.mp3 (upload Telegram {mb:.1f} Mo)")
+    except Exception as exc:  # noqa: BLE001
+        _send(chat_id, f"❌ Écriture repo échouée : {str(exc)[:200]}")
+        return
+    _send(chat_id,
+          f"✅ Audio reçu ({mb:.1f} Mo). audio_clean.mp3 "
+          f"{'mis à jour dans le repo' if ok else '⚠️ écriture échouée'}.\n"
+          "→ Tape /run F01 pour lancer Whisper.")
+
+
 # ── Livraison d'un artifact F03/F04 (veille en fond, héberge + lien Telegram) ──
 @app.function(image=image, secrets=[_secret], timeout=10800)
 def deliver_run(gh_run_id: int, frigate: str, chat_id: int) -> None:
@@ -483,6 +515,14 @@ def process_update(update: dict) -> None:
         if not ok:
             print("[process] utilisateur non autorisé", uid, flush=True)
             return
+
+    # Fichier audio envoyé -> devient audio_clean.mp3 du repo
+    if msg.get("document") or msg.get("audio") or msg.get("voice"):
+        try:
+            handle_audio(chat, msg)
+        except Exception as exc:  # noqa: BLE001
+            print("[process] handle_audio erreur:", exc, flush=True)
+        return
 
     try:
         handle(text, chat)

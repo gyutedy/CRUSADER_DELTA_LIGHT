@@ -203,6 +203,26 @@ class GithubActions:
         except GithubError:
             return None
 
+    def put_bytes(self, path: str, data: bytes, message: str = "update") -> bool:
+        """Écrit un fichier binaire dans le repo (ex: audio_clean.mp3 uploadé)."""
+        import base64
+
+        payload = {
+            "message": message,
+            "content": base64.b64encode(data).decode("ascii"),
+            "branch": self.ref,
+        }
+        existing = self._contents(path)
+        if existing and existing.get("sha"):
+            payload["sha"] = existing["sha"]
+        full = self.prefix + path
+        try:
+            self._req("PUT", f"/repos/{self.repo}/contents/{urllib.parse.quote(full)}", payload)
+            return True
+        except GithubError as exc:
+            print("[put_bytes] erreur:", exc, flush=True)
+            return False
+
     def put_file(self, path: str, text: str, message: str = "update") -> bool:
         """Écrit/écrase un fichier texte dans le repo (commit sur la branche)."""
         import base64
