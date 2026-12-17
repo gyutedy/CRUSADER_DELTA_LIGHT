@@ -474,14 +474,28 @@ def deliver_run(gh_run_id: int, frigate: str, chat_id: int) -> None:
         _send(chat_id, f"❌ *{frigate}* echec ({concl}).\n{url}")
         return
 
-    arts = gh.list_artifacts(gh_run_id)
+    # Les artifacts ne sont publiés que quelques secondes APRÈS la fin du run :
+    # on patiente et on réessaie (sinon "aucun artifact").
+    arts = []
+    for _w in range(40):
+        arts = gh.list_artifacts(gh_run_id)
+        if arts:
+            break
+        time.sleep(3)
+    print(f"[deliver] {frigate} artifacts=", [a.get('name') for a in arts], flush=True)
     if not arts:
-        _send(chat_id, f"⚠️ *{frigate}* OK mais aucun artifact.")
+        _send(chat_id, f"⚠️ *{frigate}* OK mais aucun artifact après attente (vérifie la page du run : {url}).")
         return
     pref = {"F01": "timing-json", "F03": "resultat-final", "F04": "clean-final"}.get(frigate.upper())
     art = next((a for a in arts if a.get("name") == pref), None) or \
         max(arts, key=lambda a: a.get("size_in_bytes", 0))
-    raw = gh.download_artifact_zip(art["id"])
+    raw = None
+    for _w in range(5):
+        raw = gh.download_artifact_zip(art["id"])
+        if raw:
+            break
+        time.sleep(3)
+    print(f"[deliver] download artifact '{art.get('name')}' -> {len(raw) if raw else 0} o", flush=True)
     if not raw:
         _send(chat_id, f"⚠️ *{frigate}* : artifact illisible.")
         return
@@ -642,3 +656,5 @@ def webhook_info() -> dict:
 # marker 1797521368
 
 # m 1797524231
+
+# m 1797525141
