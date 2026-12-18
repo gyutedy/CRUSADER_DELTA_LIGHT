@@ -1,0 +1,13 @@
+{
+  "project": "test",
+  "requested": 4,
+  "downloaded": 3,
+  "missing": [
+    {
+      "name": "01_30_000",
+      "url": "https://example.invalid/lien_mort.jpg",
+      "reason": "<urlopen error [Errno -2] Name or service not known>"
+    }
+  ],
+  "total_bytes": 7509572
+}

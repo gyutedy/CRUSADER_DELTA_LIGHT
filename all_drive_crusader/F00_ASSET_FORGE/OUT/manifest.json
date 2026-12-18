@@ -1,0 +1,26 @@
+{
+  "project": "test",
+  "images": [
+    {
+      "name": "00_00_270",
+      "file": "00_00_270.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Gull_portrait_ca_usa.jpg",
+      "format": "jpg",
+      "bytes": 718902
+    },
+    {
+      "name": "00_13_300",
+      "file": "00_13_300.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg",
+      "format": "jpg",
+      "bytes": 279603
+    },
+    {
+      "name": "01_02_090",
+      "file": "01_02_090.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg",
+      "format": "jpg",
+      "bytes": 6511067
+    }
+  ]
+}
