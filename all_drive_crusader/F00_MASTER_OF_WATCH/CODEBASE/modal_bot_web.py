@@ -287,9 +287,11 @@ def handle(text: str, chat_id: int) -> None:
                 except Exception as exc:  # noqa: BLE001
                     _send(chat_id, f"❌ JSON invalide : {str(exc)[:200]}")
                     return
-                imgs = spec.get("images") or []
-                if not imgs:
-                    _send(chat_id, "❌ JSON sans champ `images` (liste de {name,url}).")
+                nimg = len(spec) if isinstance(spec, list) else (
+                    sum(len(v) for v in spec.values() if isinstance(v, list))
+                    if isinstance(spec, dict) else 0)
+                if not nimg:
+                    _send(chat_id, "❌ JSON incompréhensible (aucune liste d'images détectée).")
                     return
                 wrote = gh.put_file(
                     "F00_ASSET_FORGE/IN/request.json",
@@ -306,9 +308,9 @@ def handle(text: str, chat_id: int) -> None:
                 CONFIG.put("run_id", run_id)
                 CONFIG.put("last", "F00")
                 CONFIG.put("gate", "ouvert")
-                proj = spec.get("project", "assets")
+                proj = (spec.get("project") if isinstance(spec, dict) else None) or "assets"
                 _send(chat_id,
-                      f"🧱 *F00 ASSET* lancé — projet « {proj} » · {len(imgs)} images.\n"
+                      f"🧱 *F00 ASSET* lancé — projet « {proj} » · ~{nimg} images.\n"
                       f"run_id : `{run_id}` · Run GitHub : {rid}\n"
                       f"→ téléchargement → format détecté → zip.\n"
                       f"Je t'envoie le *ZIP + 2 photos preuve + rapport* ici dès que c'est prêt.")
@@ -530,16 +532,16 @@ def handle_f00_json(chat_id: int, msg: dict) -> None:
         except Exception as exc:  # noqa: BLE001
             _send(chat_id, f"❌ JSON invalide : {str(exc)[:200]}")
             return
-        imgs = spec.get("images") or []
-        if not imgs:
-            _send(chat_id, "❌ JSON sans champ `images` (liste de {name,url}).")
+        nimg = len(spec) if isinstance(spec, list) else (
+            sum(len(v) for v in spec.values() if isinstance(v, list))
+            if isinstance(spec, dict) else 0)
+        if not nimg:
+            _send(chat_id, "❌ JSON incompréhensible (aucune liste d'images détectée).")
             return
         CONFIG.put("f00_json", _json.dumps(spec, ensure_ascii=False))
-        proj = spec.get("project", "assets")
-        bad = [i for i in imgs if not str(i.get("name", "")).strip() or not str(i.get("url", "")).strip()]
-        warn = f"\n⚠️ {len(bad)} entrées sans name/url seront ignorées." if bad else ""
+        proj = (spec.get("project") if isinstance(spec, dict) else None) or "assets"
         _send(chat_id,
-              f"✅ JSON valide — projet « {proj} » · {len(imgs)} images.{warn}\n"
+              f"✅ JSON valide — projet « {proj} » · ~{nimg} images.\n"
               f"→ Tape `/run F00 asset` pour lancer le téléchargement.")
     except Exception as exc:  # noqa: BLE001
         print("[f00json] EXCEPTION:", repr(exc), flush=True)
