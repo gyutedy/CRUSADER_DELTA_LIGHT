@@ -21,6 +21,7 @@ API = "https://api.github.com"
 
 # Workflows des frégates pilotées (nom de fichier dans .github/workflows/)
 WORKFLOWS = {
+    "F00": "f00_asset_fetch.yml", # F00 ASSET : JSON (name+url) -> télécharge images -> zip + rapport
     "F01": "f01b_matrix.yml",     # F01B matrice : split -> chunks Whisper parallèles -> concat timing.json
     "F03": "f03_render.yml",      # Remotion (Docker/Modal-like) -> vidéo
     "F04": "f04_helbrecht.yml",   # camouflage YouTube + F05 LUTHER (strip) -> clean_final.mp4
@@ -115,7 +116,7 @@ class GithubActions:
         le verrou se lève tout seul dès que le run est terminé.
         """
         actifs = {"queued", "in_progress", "waiting", "requested", "pending"}
-        for fr in ("F01", "F03", "F04"):
+        for fr in ("F00", "F01", "F03", "F04"):
             st = self.latest_for(fr)
             if st and st.get("status") in actifs:
                 return fr
@@ -252,7 +253,23 @@ class GithubActions:
             return []
 
     def download_artifact_zip(self, artifact_id: int) -> bytes | None:
-        """Télécharge l'archive zip d'un artifact (suit la redirection signée)."""
+        """Télécharge l'archive zip d'un artifact (redirection GitHub->Azure).
+
+        IMPORTANT : sur la redirection vers Azure (URL signée), il FAUT retirer le
+        header Authorization, sinon Azure répond 403 et urllib renvoie 0 octet.
+        """
+
+        class _NoAuthRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                newreq = super().redirect_request(req, fp, code, msg, headers, newurl)
+                if newreq is not None:
+                    for h in ("Authorization", "authorization"):
+                        try:
+                            newreq.remove_header(h)
+                        except Exception:  # noqa: BLE001
+                            pass
+                return newreq
+
         req = urllib.request.Request(
             f"{API}/repos/{self.repo}/actions/artifacts/{artifact_id}/zip",
             headers={
@@ -262,9 +279,11 @@ class GithubActions:
             },
         )
         try:
-            with urllib.request.urlopen(req, timeout=600) as r:
+            opener = urllib.request.build_opener(_NoAuthRedirect)
+            with opener.open(req, timeout=600) as r:
                 return r.read()
-        except Exception:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
+            print("[artifact] download err:", repr(exc), flush=True)
             return None
 
 

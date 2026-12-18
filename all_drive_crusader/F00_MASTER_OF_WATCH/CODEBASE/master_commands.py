@@ -10,6 +10,7 @@ from __future__ import annotations
 
 # Frégates pilotables (le bot ne fait QUE ça)
 FRIGATES = {
+    "F00": "F00 ASSET — JSON Gemini (name+url) -> télécharge images -> zip + rapport",
     "F01": "F01_GRIMALDUS — Whisper, audio -> timing.json",
     "F03": "F03_SIGISMUND — rendu Remotion / Gemini -> vidéo",
     "F04": "F04_HELBRECHT — camouflage YouTube + F05 LUTHER (strip) -> clean_final.mp4",
@@ -24,7 +25,9 @@ ENGINES = ("modal", "gemini")
 COMMANDS = {
     "/start":  "Présentation du projet CRUSADER",
     "/aide":   "Liste des commandes",
-    "/run":    "Lancer une frégate : /run F01 | /run F03 [frames] | /run F04",
+    "/run":    "Lancer une frégate : /run F00 | /run F01 | /run F03 [frames] | /run F04",
+    "/f00":    "Envoie le JSON Gemini en fichier .json, puis /run F00",
+    "(upload)": "Dépose un .json (Gemini) pour F00 — il est validé et mémorisé",
     "/engine": "Choisir le moteur de F03 : /engine modal | /engine gemini",
     "/f01":    "Où tourne Whisper : /f01 modal | /f01 gha",
     "/token":  "Rotation compte Modal : /token ak-XXXX as-YYYY (puis /deploy)",
@@ -57,8 +60,12 @@ def parse_run(text: str) -> tuple[str | None, dict]:
 
 
 def needs_gate(key: str) -> bool:
-    """Vrai si lancer cette frégate exige d'abord le gate humain."""
-    return GATE_AFTER == "F01" and key != "F01"
+    """Vrai si lancer cette frégate exige d'abord le gate humain.
+
+    Le gate protège le passage timing validé -> rendu : seules F03/F04 l'exigent.
+    F00 (assets) et F01 (Whisper) sont en amont : aucun gate.
+    """
+    return key.upper() in ("F03", "F04")
 
 
 def help_text() -> str:
@@ -70,5 +77,5 @@ def help_text() -> str:
     for key, desc in FRIGATES.items():
         lines.append(f"  {key} — {desc}")
     lines.append("")
-    lines.append("Séquence : /run F01 → /gate → /oui → /run F03")
+    lines.append("Séquence : /run F00 → /run F01 → /gate → /oui → /run F03")
     return "\n".join(lines)

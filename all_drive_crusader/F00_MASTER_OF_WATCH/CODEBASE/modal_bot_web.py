@@ -99,6 +99,23 @@ def _send_doc(chat_id: int, filename: str, data: bytes, caption: str = "") -> No
         print("[tg] sendDocument erreur:", exc, flush=True)
 
 
+def _send_photo(chat_id: int, filename: str, data: bytes, caption: str = "") -> None:
+    """Envoie une image en photo Telegram (preuve de succès F00)."""
+    import httpx
+
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+    url = f"https://api.telegram.org/bot{token}/sendPhoto"
+    fields = {"chat_id": str(chat_id)}
+    if caption:
+        fields["caption"] = caption[:1000]
+    try:
+        with httpx.Client(timeout=120) as c:
+            r = c.post(url, data=fields, files={"photo": (filename, data)})
+            print(f"[tg] sendPhoto {filename} -> {r.status_code}", flush=True)
+    except Exception as exc:  # noqa: BLE001
+        print("[tg] sendPhoto erreur:", exc, flush=True)
+
+
 def _engine() -> str:
     return CONFIG.get("engine", "modal")
 
@@ -152,7 +169,7 @@ def handle(text: str, chat_id: int) -> None:
             gh = _gh()
             running = gh.busy_frigate()
             lines.append(f"Occupé : {running or 'non'}")
-            for fr in ("F01", "F03", "F04"):
+            for fr in ("F00", "F01", "F03", "F04"):
                 st = gh.latest_for(fr)
                 lines.append(f"{fr} : {human_status(st)}")
                 if st and st.get("html_url"):
@@ -251,6 +268,51 @@ def handle(text: str, chat_id: int) -> None:
             running = gh.busy_frigate()
             if running:
                 _send(chat_id, f"⏳ {running} tourne déjà. Attends la fin (/statut).")
+                return
+
+            if key == "F00":
+                # JSON Gemini : soit inline après /run F00 {...}, soit uploadé avant
+                import json as _json
+
+                idx = text.find("{")
+                raw = text[idx:] if idx != -1 else (CONFIG.get("f00_json") or "")
+                if not raw.strip():
+                    _send(chat_id,
+                          "🧱 *F00 ASSET* : il me faut le JSON de Gemini.\n"
+                          "→ Dépose un fichier `.json` (trombone), ou colle-le après la commande :\n"
+                          "`/run F00 {\"project\":\"...\",\"images\":[{\"name\":\"00_00_270\",\"url\":\"...\"}]}`")
+                    return
+                try:
+                    spec = _json.loads(raw)
+                except Exception as exc:  # noqa: BLE001
+                    _send(chat_id, f"❌ JSON invalide : {str(exc)[:200]}")
+                    return
+                imgs = spec.get("images") or []
+                if not imgs:
+                    _send(chat_id, "❌ JSON sans champ `images` (liste de {name,url}).")
+                    return
+                wrote = gh.put_file(
+                    "F00_ASSET_FORGE/IN/request.json",
+                    _json.dumps(spec, ensure_ascii=False, indent=2),
+                    f"ci(F00): request {run_id}",
+                )
+                if not wrote:
+                    _send(chat_id, "⚠️ Impossible d'écrire `request.json` dans le repo.")
+                    return
+                rid = gh.dispatch("F00", {
+                    "run_id": run_id,
+                    "request_path": "F00_ASSET_FORGE/IN/request.json",
+                })
+                CONFIG.put("run_id", run_id)
+                CONFIG.put("last", "F00")
+                CONFIG.put("gate", "ouvert")
+                proj = spec.get("project", "assets")
+                _send(chat_id,
+                      f"🧱 *F00 ASSET* lancé — projet « {proj} » · {len(imgs)} images.\n"
+                      f"run_id : `{run_id}` · Run GitHub : {rid}\n"
+                      f"→ téléchargement → format détecté → zip.\n"
+                      f"Je t'envoie le *ZIP + 2 photos preuve + rapport* ici dès que c'est prêt.")
+                deliver_run.spawn(rid, "F00", chat_id)
                 return
 
             if key == "F01":
@@ -443,12 +505,57 @@ def handle_audio(chat_id: int, msg: dict) -> None:
             pass
 
 
+def handle_f00_json(chat_id: int, msg: dict) -> None:
+    """Reçoit un fichier .json (Gemini) sur Telegram : le valide et le mémorise
+    pour que `/run F00` puisse le lancer."""
+    import json as _json
+
+    import httpx
+
+    try:
+        doc = msg.get("document") or {}
+        fid = doc.get("file_id")
+        print(f"[f00json] file_id ok={bool(fid)} name={doc.get('file_name')}", flush=True)
+        if not fid:
+            _send(chat_id, "Envoie le JSON en fichier/document (.json).")
+            return
+        _send(chat_id, "📥 JSON reçu, je le valide…")
+        token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+        with httpx.Client(timeout=120) as c:
+            g = c.get(f"https://api.telegram.org/bot{token}/getFile", params={"file_id": fid}).json()
+            fp = g["result"]["file_path"]
+            data = c.get(f"https://api.telegram.org/file/bot{token}/{fp}").content
+        try:
+            spec = _json.loads(data.decode("utf-8", "replace"))
+        except Exception as exc:  # noqa: BLE001
+            _send(chat_id, f"❌ JSON invalide : {str(exc)[:200]}")
+            return
+        imgs = spec.get("images") or []
+        if not imgs:
+            _send(chat_id, "❌ JSON sans champ `images` (liste de {name,url}).")
+            return
+        CONFIG.put("f00_json", _json.dumps(spec, ensure_ascii=False))
+        proj = spec.get("project", "assets")
+        bad = [i for i in imgs if not str(i.get("name", "")).strip() or not str(i.get("url", "")).strip()]
+        warn = f"\n⚠️ {len(bad)} entrées sans name/url seront ignorées." if bad else ""
+        _send(chat_id,
+              f"✅ JSON valide — projet « {proj} » · {len(imgs)} images.{warn}\n"
+              f"→ Tape `/run F00 asset` pour lancer le téléchargement.")
+    except Exception as exc:  # noqa: BLE001
+        print("[f00json] EXCEPTION:", repr(exc), flush=True)
+        try:
+            _send(chat_id, f"❌ JSON F00 erreur : {str(exc)[:300]}")
+        except Exception:  # noqa: BLE001
+            pass
+
+
 # ── Livraison d'un artifact F03/F04 (veille en fond, héberge + lien Telegram) ──
 @app.function(image=image, secrets=[_secret], timeout=10800)
 def deliver_run(gh_run_id: int, frigate: str, chat_id: int) -> None:
     """Attend la fin d'un run GitHub Actions, récupère l'artifact, l'héberge
     sur crusader-files et envoie le LIEN direct sur Telegram."""
     import io
+    import json
     import time
     import zipfile
 
@@ -501,6 +608,57 @@ def deliver_run(gh_run_id: int, frigate: str, chat_id: int) -> None:
         return
 
     zf = zipfile.ZipFile(io.BytesIO(raw))
+
+    # ── F00 : zip + 2 photos preuve + rapport ──
+    if frigate.upper() == "F00":
+        names = zf.namelist()
+        rep = None
+        try:
+            rj = next(n for n in names if n.endswith("report.json"))
+            rep = json.loads(zf.read(rj))
+        except Exception:  # noqa: BLE001
+            rep = None
+        if rep:
+            _send(chat_id,
+                  f"✅ *F00 ASSET* prêt — {rep.get('downloaded')}/{rep.get('requested')} images "
+                  f"({(rep.get('total_bytes') or 0) / 1e6:.1f} Mo)\n{url}")
+            miss = rep.get("missing") or []
+            if miss:
+                lines = "".join(f"\n• {m.get('name')} — {m.get('reason')}" for m in miss[:25])
+                _send(chat_id, f"⚠️ Manquants ({len(miss)}) :{lines}")
+            else:
+                _send(chat_id, "🎯 Aucun lien mort — tout est téléchargé.")
+        else:
+            _send(chat_id, f"✅ *F00 ASSET* prêt.\n{url}")
+
+        imgs = [n for n in names if n.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))]
+        imgs.sort(key=lambda n: zf.getinfo(n).file_size, reverse=True)
+        for n in imgs[:2]:
+            try:
+                _send_photo(chat_id, os.path.basename(n), zf.read(n),
+                            caption=f"preuve — {os.path.basename(n)}")
+            except Exception:  # noqa: BLE001
+                pass
+
+        inner = next((n for n in names if n.lower().endswith(".zip")), None)
+        if inner:
+            zdata = zf.read(inner)
+            zname = os.path.basename(inner)
+            link = ""
+            try:
+                base = modal.Function.from_name("crusader-files", "api").get_web_url().rstrip("/")
+                with httpx.Client(timeout=900) as c:
+                    r = c.post(base + "/upload", files={"file": (zname, zdata)})
+                    if r.status_code == 200:
+                        link = base + "/dl/" + zname
+            except Exception as exc:  # noqa: BLE001
+                print("[deliver] zip upload erreur:", exc, flush=True)
+            if len(zdata) <= 45 * 1024 * 1024:
+                _send_doc(chat_id, zname, zdata, caption=f"F00 — {zname} ({len(zdata) / 1e6:.1f} Mo)")
+            if link:
+                _send(chat_id, f"🔗 ZIP : {link}")
+        return
+
     media = [n for n in zf.namelist() if n.lower().endswith((".mp4", ".mov", ".json"))]
     if not media:
         _send(chat_id, f"⚠️ *{frigate}* : pas de média dans l'artifact '{art['name']}'.")
@@ -551,9 +709,16 @@ def process_update(update: dict) -> None:
             print("[process] utilisateur non autorisé", uid, flush=True)
             return
 
-    # Fichier audio envoyé -> devient audio_clean.mp3 du repo
+    # Fichier envoyé : .json -> requête F00 ASSET ; audio -> audio_clean.mp3
     if msg.get("document") or msg.get("audio") or msg.get("voice"):
         print("[process] fichier media recu — keys:", list(msg.keys()), flush=True)
+        fname = ((msg.get("document") or {}).get("file_name") or "").lower()
+        if fname.endswith(".json"):
+            try:
+                handle_f00_json(chat, msg)
+            except Exception as exc:  # noqa: BLE001
+                print("[process] handle_f00_json erreur:", exc, flush=True)
+            return
         try:
             handle_audio(chat, msg)
         except Exception as exc:  # noqa: BLE001
@@ -658,3 +823,5 @@ def webhook_info() -> dict:
 # m 1797524231
 
 # m 1797525141
+
+# m 1797525261

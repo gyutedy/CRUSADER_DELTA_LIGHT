@@ -1,0 +1,60 @@
+name: F00 ASSET — Fetch images (JSON Gemini -> zip)
+
+# Reçoit un JSON (name + url) déposé par le bot dans F00_ASSET_FORGE/IN/request.json,
+# télécharge chaque image, détecte le vrai format (png/jpeg/webp), la nomme
+# MM_SS_mmm.<ext>, écrit manifest.json + report.json (liens morts) et fabrique
+# {project}_assets.zip.
+#
+# Sortie : artifact "f00-assets" = images/ + manifest.json + report.json + zip
+#          + commit dans F00_ASSET_FORGE/OUT/ (pour F02/F03).
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Identifiant du run (ex: CRS_20261217_1200)"
+        required: true
+      request_path:
+        description: "Chemin du JSON d'entrée (relatif à all_drive_crusader/)"
+        required: false
+        default: "F00_ASSET_FORGE/IN/request.json"
+
+jobs:
+  fetch:
+    name: "F00 — Téléchargement images"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: all_drive_crusader
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch images
+        run: |
+          REQ="${{ github.event.inputs.request_path }}"
+          if [ ! -f "$REQ" ]; then echo "[f00] JSON introuvable : $REQ"; exit 1; fi
+          python3 F00_ASSET_FORGE/CODEBASE/crs_f00_fetch.py --in "$REQ" --out /tmp/f00_out
+          echo "--- report.json ---"
+          cat /tmp/f00_out/report.json || true
+          echo "--- fichiers ---"
+          ls -R /tmp/f00_out
+
+      - name: Commit OUT (pour F02/F03)
+        run: |
+          OUT="F00_ASSET_FORGE/OUT"
+          mkdir -p "$OUT"
+          rm -rf "$OUT"/*
+          cp -r /tmp/f00_out/* "$OUT"/
+          git config user.name "crusader"
+          git config user.email "crusader@local"
+          git add "$OUT"
+          git commit -m "ci(F00 fetch): assets ${{ github.event.inputs.run_id }}" || echo "nothing to commit"
+          git push || echo "push skip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: f00-assets
+          path: /tmp/f00_out/
