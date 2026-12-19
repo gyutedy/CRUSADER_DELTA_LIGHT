@@ -9,6 +9,13 @@
       "bytes": 278144
     },
     {
+      "name": "00_05_770",
+      "file": "00_05_770.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:US_Navy_050709-N-0000B-004_Hurricane_Dennis_batters_palm_trees_and_floods_parts_of_Naval_Air_Station_(NAS)_Key_West%27s_Truman_Annex.jpg",
+      "format": "jpg",
+      "bytes": 764338
+    },
+    {
       "name": "00_10_100",
       "file": "00_10_100.png",
       "url": "https://www.nhc.noaa.gov/images/cone_5day_with_ww.png",
@@ -37,6 +44,13 @@
       "bytes": 592294
     },
     {
+      "name": "00_29_780",
+      "file": "00_29_780.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Damaged_houses_after_Hurricane_Michael.jpg",
+      "format": "jpg",
+      "bytes": 333142
+    },
+    {
       "name": "00_37_105",
       "file": "00_37_105.jpg",
       "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Katrina_2005-08-28_1702Z.jpg",
@@ -51,6 +65,13 @@
       "bytes": 52358
     },
     {
+      "name": "00_54_185",
+      "file": "00_54_185.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Storm_surge_during_hurricane_eloise.jpg",
+      "format": "jpg",
+      "bytes": 2125781
+    },
+    {
       "name": "01_00_305",
       "file": "01_00_305.jpg",
       "url": "https://commons.wikimedia.org/wiki/File:Global_tropical_cyclone_tracks-edit2.jpg",
@@ -58,11 +79,25 @@
       "bytes": 6005456
     },
     {
+      "name": "01_05_365",
+      "file": "01_05_365.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Superdome_Roof_Damage_FEMA.jpg",
+      "format": "jpg",
+      "bytes": 3411140
+    },
+    {
       "name": "01_10_138",
       "file": "01_10_138.jpg",
       "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Hurricane_winds_drive_a_10-foot_2X4_through_a_palm_tree.jpg",
       "format": "jpg",
       "bytes": 1853435
+    },
+    {
+      "name": "01_14_778",
+      "file": "01_14_778.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Downed_trees_and_power_lines_in_Bartow,_FL_following_Hurricane_Ian_-_52393701499.jpg",
+      "format": "jpg",
+      "bytes": 5604602
     },
     {
       "name": "01_20_098",

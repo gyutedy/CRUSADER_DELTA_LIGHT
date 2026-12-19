@@ -1,33 +1,7 @@
 {
   "project": "assets",
   "requested": 16,
-  "downloaded": 11,
-  "missing": [
-    {
-      "name": "00_05_770",
-      "url": "https://commons.wikimedia.org/wiki/File:US_Navy_050709-N-0000B-004_Hurricane_Dennis_batters_palm_trees_and_floods_parts_of_Naval_Air_Station_(NAS)_Key_West%27s_Truman_Annex.jpg",
-      "reason": "HTTP 429"
-    },
-    {
-      "name": "00_29_780",
-      "url": "https://commons.wikimedia.org/wiki/File:Damaged_houses_after_Hurricane_Michael.jpg",
-      "reason": "HTTP 429"
-    },
-    {
-      "name": "00_54_185",
-      "url": "https://commons.wikimedia.org/wiki/File:Storm_surge_during_hurricane_eloise.jpg",
-      "reason": "HTTP 429"
-    },
-    {
-      "name": "01_05_365",
-      "url": "https://commons.wikimedia.org/wiki/File:Superdome_Roof_Damage_FEMA.jpg",
-      "reason": "HTTP 429"
-    },
-    {
-      "name": "01_14_778",
-      "url": "https://commons.wikimedia.org/wiki/File:Downed_trees_and_power_lines_in_Bartow,_FL_following_Hurricane_Ian_-_52393701499.jpg",
-      "reason": "HTTP 429"
-    }
-  ],
-  "total_bytes": 23492376
+  "downloaded": 16,
+  "missing": [],
+  "total_bytes": 35731379
 }
