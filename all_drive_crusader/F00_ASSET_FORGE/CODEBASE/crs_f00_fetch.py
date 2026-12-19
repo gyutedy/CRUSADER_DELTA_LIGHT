@@ -40,9 +40,12 @@ import urllib.parse
 import urllib.request
 import zipfile
 
+# UA descriptif CONFORME à la politique Wikimedia (un faux UA navigateur est
+# considéré comme scraper -> 429). Voir meta.wikimedia.org/wiki/User-Agent_policy.
 UA = (
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    "CrusaderAssetForge/1.0 "
+    "(https://github.com/gyutedy/CRUSADER_DELTA_LIGHT; crusader-asset-forge) "
+    "python-urllib/3"
 )
 NAME_RE = re.compile(r"^\d{2}_\d{2}_\d{3}$")
 MAX_BYTES = 40 * 1024 * 1024  # 40 Mo par image max
@@ -188,7 +191,7 @@ def resolve_commons(url: str) -> str:
     return url
 
 
-def download(url: str, tries: int = 3) -> tuple[bytes | None, str]:
+def download(url: str, tries: int = 5) -> tuple[bytes | None, str]:
     """Télécharge une image avec retry sur 429/503 (rate-limit Wikimedia)."""
     if "commons.wikimedia.org" in url:
         url = resolve_commons(url)  # -> URL CDN directe si possible
@@ -213,6 +216,12 @@ def download(url: str, tries: int = 3) -> tuple[bytes | None, str]:
             last = f"HTTP {exc.code}"
             if exc.code in (429, 503) and attempt < tries - 1:
                 wait = 6 * (attempt + 1)
+                ra = exc.headers.get("Retry-After") if exc.headers else None
+                if ra:
+                    try:
+                        wait = min(int(ra), 30)
+                    except Exception:  # noqa: BLE001
+                        pass
                 print(f"[f00] {exc.code} rate-limit — pause {wait}s puis retry", flush=True)
                 time.sleep(wait)
                 continue
@@ -255,7 +264,7 @@ def main() -> None:
         if not NAME_RE.match(name):
             print(f"[f00] nom non conforme MM_SS_mmm: {name!r} (gardé tel quel)", flush=True)
         data, err = download(url)
-        time.sleep(1.2)  # politesse anti rate-limit (Wikimedia 429)
+        time.sleep(1.5)  # politesse anti rate-limit (Wikimedia 429)
         if not data:
             missing.append({"name": name, "url": url, "reason": err or "téléchargement échoué"})
             print(f"[f00] KO  {name}: {err}", flush=True)
