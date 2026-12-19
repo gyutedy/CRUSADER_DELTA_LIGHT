@@ -34,6 +34,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -138,26 +139,91 @@ def referer_of(url: str) -> str:
     return (m.group(1) + "/") if m else ""
 
 
-def download(url: str) -> tuple[bytes | None, str]:
-    req = urllib.request.Request(
+def fix_url(url: str) -> str:
+    """Transforme une PAGE 'File:' Wikimedia en URL d'image directe.
+
+    commons.wikimedia.org/wiki/File:X  ->  commons.wikimedia.org/wiki/Special:FilePath/X
+    (Special:FilePath redirige 302 vers le vrai fichier sur upload.wikimedia.org)
+    """
+    m = re.match(
+        r"https?://commons\.wikimedia\.org/wiki/(?:File|Fichier|Image|Datei):(.+)$",
         url,
-        headers={
-            "User-Agent": UA,
-            "Referer": referer_of(url),
-            "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
-            "Accept-Language": "en-US,en;q=0.9,fr;q=0.8",
-        },
+    )
+    if m:
+        return "https://commons.wikimedia.org/wiki/Special:FilePath/" + m.group(1)
+    return url
+
+
+def resolve_commons(url: str) -> str:
+    """Résout une page Commons en URL directe du CDN via l'API Wikimedia.
+
+    commons.wikimedia.org/wiki/File:X
+        -> upload.wikimedia.org/wikipedia/commons/....jpg  (CDN, non rate-limité)
+    En cas d'échec, renvoie l'URL d'entrée (fix_url s'appliquera ensuite).
+    """
+    m = re.match(r"https?://commons\.wikimedia\.org/wiki/(.+)$", url)
+    if not m:
+        return url
+    title = m.group(1)
+    if not title.lower().startswith(("file:", "fichier:", "image:", "datei:")):
+        # Special:FilePath/<name> ou autre -> redevient un titre File:
+        if title.lower().startswith("special:filepath/"):
+            title = "File:" + title.split("/", 1)[1]
+        else:
+            title = "File:" + title
+    api = (
+        "https://commons.wikimedia.org/w/api.php?action=query&format=json"
+        "&prop=imageinfo&iiprop=url&titles="
     )
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            data = r.read(MAX_BYTES + 1)
-        if len(data) > MAX_BYTES:
-            return None, f"trop volumineux (> {MAX_BYTES // (1024 * 1024)} Mo)"
-        return data, ""
-    except urllib.error.HTTPError as exc:
-        return None, f"HTTP {exc.code}"
+        req = urllib.request.Request(api + urllib.parse.quote(title), headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            d = json.loads(r.read())
+        for page in (d.get("query", {}).get("pages", {}) or {}).values():
+            info = page.get("imageinfo")
+            if info and info[0].get("url"):
+                return info[0]["url"]
     except Exception as exc:  # noqa: BLE001
-        return None, str(exc)[:140] or "téléchargement échoué"
+        print(f"[f00] resolve_commons échec ({str(exc)[:60]}) — fallback", flush=True)
+    return url
+
+
+def download(url: str, tries: int = 3) -> tuple[bytes | None, str]:
+    """Télécharge une image avec retry sur 429/503 (rate-limit Wikimedia)."""
+    if "commons.wikimedia.org" in url:
+        url = resolve_commons(url)  # -> URL CDN directe si possible
+        if "commons.wikimedia.org" in url:
+            url = fix_url(url)       # fallback Special:FilePath
+    headers = {
+        "User-Agent": UA,
+        "Referer": referer_of(url),
+        "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9,fr;q=0.8",
+    }
+    last = ""
+    for attempt in range(tries):
+        req = urllib.request.Request(url, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = r.read(MAX_BYTES + 1)
+            if len(data) > MAX_BYTES:
+                return None, f"trop volumineux (> {MAX_BYTES // (1024 * 1024)} Mo)"
+            return data, ""
+        except urllib.error.HTTPError as exc:
+            last = f"HTTP {exc.code}"
+            if exc.code in (429, 503) and attempt < tries - 1:
+                wait = 6 * (attempt + 1)
+                print(f"[f00] {exc.code} rate-limit — pause {wait}s puis retry", flush=True)
+                time.sleep(wait)
+                continue
+            return None, last
+        except Exception as exc:  # noqa: BLE001
+            last = str(exc)[:140] or "téléchargement échoué"
+            if attempt < tries - 1:
+                time.sleep(3)
+                continue
+            return None, last
+    return None, last
 
 
 def main() -> None:
@@ -189,6 +255,7 @@ def main() -> None:
         if not NAME_RE.match(name):
             print(f"[f00] nom non conforme MM_SS_mmm: {name!r} (gardé tel quel)", flush=True)
         data, err = download(url)
+        time.sleep(1.2)  # politesse anti rate-limit (Wikimedia 429)
         if not data:
             missing.append({"name": name, "url": url, "reason": err or "téléchargement échoué"})
             print(f"[f00] KO  {name}: {err}", flush=True)

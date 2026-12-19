@@ -5,3 +5,5 @@ all_drive/
 # Python junk
 __pycache__/
 *.pyc
+
+.f00_review/
