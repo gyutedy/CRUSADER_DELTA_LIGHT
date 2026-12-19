@@ -1,7 +1,7 @@
 {
   "project": "assets",
   "requested": 16,
-  "downloaded": 8,
+  "downloaded": 11,
   "missing": [
     {
       "name": "00_05_770",
@@ -14,18 +14,8 @@
       "reason": "HTTP 429"
     },
     {
-      "name": "00_37_105",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Katrina_2005-08-28_1702Z.jpg",
-      "reason": "HTTP 429"
-    },
-    {
       "name": "00_54_185",
       "url": "https://commons.wikimedia.org/wiki/File:Storm_surge_during_hurricane_eloise.jpg",
-      "reason": "HTTP 429"
-    },
-    {
-      "name": "01_00_305",
-      "url": "https://commons.wikimedia.org/wiki/File:Global_tropical_cyclone_tracks-edit2.jpg",
       "reason": "HTTP 429"
     },
     {
@@ -34,15 +24,10 @@
       "reason": "HTTP 429"
     },
     {
-      "name": "01_10_138",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Hurricane_winds_drive_a_10-foot_2X4_through_a_palm_tree.jpg",
-      "reason": "HTTP 429"
-    },
-    {
       "name": "01_14_778",
       "url": "https://commons.wikimedia.org/wiki/File:Downed_trees_and_power_lines_in_Bartow,_FL_following_Hurricane_Ian_-_52393701499.jpg",
       "reason": "HTTP 429"
     }
   ],
-  "total_bytes": 5712410
+  "total_bytes": 23492376
 }

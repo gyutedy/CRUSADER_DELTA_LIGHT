@@ -24,10 +24,10 @@
     },
     {
       "name": "00_19_640",
-      "file": "00_19_640.jpg",
+      "file": "00_19_640.webp",
       "url": "https://www.geographicus.com/mm5/graphics/00000001/L/HurricaneTrackingChart-uswb-1960.jpg",
-      "format": "jpg",
-      "bytes": 663786
+      "format": "webp",
+      "bytes": 627946
     },
     {
       "name": "00_24_040",
@@ -37,11 +37,32 @@
       "bytes": 592294
     },
     {
+      "name": "00_37_105",
+      "file": "00_37_105.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Katrina_2005-08-28_1702Z.jpg",
+      "format": "jpg",
+      "bytes": 9956915
+    },
+    {
       "name": "00_47_905",
       "file": "00_47_905.webp",
       "url": "https://www.nasa.gov/wp-content/uploads/2023/03/ian_oli_2022271_lrg.jpg",
       "format": "webp",
       "bytes": 52358
+    },
+    {
+      "name": "01_00_305",
+      "file": "01_00_305.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Global_tropical_cyclone_tracks-edit2.jpg",
+      "format": "jpg",
+      "bytes": 6005456
+    },
+    {
+      "name": "01_10_138",
+      "file": "01_10_138.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Hurricane_winds_drive_a_10-foot_2X4_through_a_palm_tree.jpg",
+      "format": "jpg",
+      "bytes": 1853435
     },
     {
       "name": "01_20_098",
