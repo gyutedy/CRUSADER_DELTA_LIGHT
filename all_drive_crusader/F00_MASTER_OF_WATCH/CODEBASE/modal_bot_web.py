@@ -507,6 +507,28 @@ def handle_audio(chat_id: int, msg: dict) -> None:
             pass
 
 
+def handle_f00_text(chat_id: int, raw: str) -> None:
+    """Reçoit le JSON F00 collé en TEXTE (fallback sans téléchargement)."""
+    import json as _json
+
+    try:
+        spec = _json.loads(raw)
+    except Exception as exc:  # noqa: BLE001
+        _send(chat_id, f"❌ JSON invalide : {str(exc)[:200]}")
+        return
+    nimg = len(spec) if isinstance(spec, list) else (
+        sum(len(v) for v in spec.values() if isinstance(v, list))
+        if isinstance(spec, dict) else 0)
+    if not nimg:
+        _send(chat_id, "❌ JSON incompréhensible (aucune liste d'images détectée).")
+        return
+    CONFIG.put("f00_json", _json.dumps(spec, ensure_ascii=False))
+    proj = (spec.get("project") if isinstance(spec, dict) else None) or "assets"
+    _send(chat_id,
+          f"✅ JSON valide — projet « {proj} » · ~{nimg} images.\n"
+          f"→ Tape `/run F00 asset` pour lancer le téléchargement.")
+
+
 def handle_f00_json(chat_id: int, msg: dict) -> None:
     """Reçoit un fichier .json (Gemini) sur Telegram : le valide et le mémorise
     pour que `/run F00` puisse le lancer."""
@@ -522,11 +544,39 @@ def handle_f00_json(chat_id: int, msg: dict) -> None:
             _send(chat_id, "Envoie le JSON en fichier/document (.json).")
             return
         _send(chat_id, "📥 JSON reçu, je le valide…")
+        import time as _t
+
         token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-        with httpx.Client(timeout=120) as c:
-            g = c.get(f"https://api.telegram.org/bot{token}/getFile", params={"file_id": fid}).json()
-            fp = g["result"]["file_path"]
-            data = c.get(f"https://api.telegram.org/file/bot{token}/{fp}").content
+        data = None
+        last = None
+        for attempt in range(4):
+            try:
+                with httpx.Client(timeout=60) as c:
+                    g = c.get(
+                        f"https://api.telegram.org/bot{token}/getFile",
+                        params={"file_id": fid},
+                    ).json()
+                if not g.get("ok"):
+                    last = g.get("description", "getFile KO")
+                    _t.sleep(3)
+                    continue
+                fp = g["result"]["file_path"]
+                # client NEUF (évite une connexion keep-alive déjà fermée par Telegram)
+                with httpx.Client(timeout=180) as c2:
+                    r = c2.get(f"https://api.telegram.org/file/bot{token}/{fp}")
+                    r.raise_for_status()
+                    data = r.content
+                if data:
+                    break
+            except Exception as exc:  # noqa: BLE001
+                last = exc
+                print(f"[f00json] download essai {attempt + 1} échoué: {exc!r}", flush=True)
+                _t.sleep(3)
+        if not data:
+            _send(chat_id,
+                  f"❌ Impossible de récupérer le fichier depuis Telegram après 4 essais ({str(last)[:160]}).\n"
+                  "→ Renvoie le `.json` (ou colle son contenu ici après `/run F00`).")
+            return
         try:
             spec = _json.loads(data.decode("utf-8", "replace"))
         except Exception as exc:  # noqa: BLE001
@@ -727,6 +777,15 @@ def process_update(update: dict) -> None:
             print("[process] handle_audio erreur:", exc, flush=True)
         return
 
+    # JSON collé en texte (commence par { ou [ et contient une URL) -> requête F00
+    st = text.strip()
+    if (st.startswith("{") or st.startswith("[")) and "http" in st:
+        try:
+            handle_f00_text(chat, st)
+        except Exception as exc:  # noqa: BLE001
+            print("[process] handle_f00_text erreur:", exc, flush=True)
+        return
+
     try:
         handle(text, chat)
     except Exception as exc:  # noqa: BLE001
@@ -829,3 +888,7 @@ def webhook_info() -> dict:
 # m 1797525261
 
 # m 1797590534
+
+# m 1797591288
+
+# m 1797676266
