@@ -1,26 +1,61 @@
 {
-  "project": "test",
+  "project": "assets",
   "images": [
     {
-      "name": "00_00_270",
-      "file": "00_00_270.jpg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Gull_portrait_ca_usa.jpg",
-      "format": "jpg",
-      "bytes": 718902
+      "name": "00_00_000",
+      "file": "00_00_000.webp",
+      "url": "https://www.nesdis.noaa.gov/s3/styles/webp/s3/migrated/I05_NPP_090219_0703_Dorian_nolabels.png.webp?itok=S2xdeorp",
+      "format": "webp",
+      "bytes": 278144
     },
     {
-      "name": "00_13_300",
-      "file": "00_13_300.jpg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg",
-      "format": "jpg",
-      "bytes": 279603
+      "name": "00_10_100",
+      "file": "00_10_100.png",
+      "url": "https://www.nhc.noaa.gov/images/cone_5day_with_ww.png",
+      "format": "png",
+      "bytes": 244800
     },
     {
-      "name": "01_02_090",
-      "file": "01_02_090.jpg",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg",
+      "name": "00_15_380",
+      "file": "00_15_380.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Atlantic_hurricane_tracks.jpg",
       "format": "jpg",
-      "bytes": 6511067
+      "bytes": 3386466
+    },
+    {
+      "name": "00_19_640",
+      "file": "00_19_640.jpg",
+      "url": "https://www.geographicus.com/mm5/graphics/00000001/L/HurricaneTrackingChart-uswb-1960.jpg",
+      "format": "jpg",
+      "bytes": 663786
+    },
+    {
+      "name": "00_24_040",
+      "file": "00_24_040.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Hurricane_Frederic_1979.jpg",
+      "format": "jpg",
+      "bytes": 592294
+    },
+    {
+      "name": "00_47_905",
+      "file": "00_47_905.webp",
+      "url": "https://www.nasa.gov/wp-content/uploads/2023/03/ian_oli_2022271_lrg.jpg",
+      "format": "webp",
+      "bytes": 52358
+    },
+    {
+      "name": "01_20_098",
+      "file": "01_20_098.jpg",
+      "url": "https://svs.gsfc.nasa.gov/vis/a010000/a012300/a012396/12616_BlackMarblePR_1024x576_print.jpg",
+      "format": "jpg",
+      "bytes": 88235
+    },
+    {
+      "name": "01_25_118",
+      "file": "01_25_118.jpg",
+      "url": "https://www.weather.gov/images/crp/events/Hurricane_Dolly/hurdolly.jpg",
+      "format": "jpg",
+      "bytes": 406327
     }
   ]
 }
