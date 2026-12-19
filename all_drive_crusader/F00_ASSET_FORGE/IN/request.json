@@ -1,6 +1,186 @@
-{"project":"test","fps":30,"images":[
- {"name":"00_00_270","url":"https://upload.wikimedia.org/wikipedia/commons/9/9a/Gull_portrait_ca_usa.jpg"},
- {"name":"00_13_300","url":"https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg"},
- {"name":"01_02_090","url":"https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg"},
- {"name":"01_30_000","url":"https://example.invalid/lien_mort.jpg"}
-]}
+[
+  {
+    "id": 1,
+    "chapter": 1,
+    "filename": "00_00_000.png",
+    "start": 0.0,
+    "end": 5.77,
+    "url": "https://www.nesdis.noaa.gov/s3/styles/webp/s3/migrated/I05_NPP_090219_0703_Dorian_nolabels.png.webp?itok=S2xdeorp",
+    "fallback_urls": [],
+    "source": "NOAA NESDIS (VIIRS Hurricane Dorian)",
+    "license_note": "Public domain (US Government / NOAA)"
+  },
+  {
+    "id": 2,
+    "chapter": 1,
+    "filename": "00_05_770.png",
+    "start": 5.77,
+    "end": 10.1,
+    "url": "https://commons.wikimedia.org/wiki/File:US_Navy_050709-N-0000B-004_Hurricane_Dennis_batters_palm_trees_and_floods_parts_of_Naval_Air_Station_(NAS)_Key_West%27s_Truman_Annex.jpg",
+    "fallback_urls": [
+      "https://commons.wikimedia.org/wiki/File:Hurricane_Irma_2017_-_Miami_Beach_-_South_Beach_Damage_25.jpg"
+    ],
+    "source": "US Navy / Wikimedia Commons (Hurricane Dennis, Key West palm trees)",
+    "license_note": "Public domain (US Navy)"
+  },
+  {
+    "id": 3,
+    "chapter": 1,
+    "filename": "00_10_100.png",
+    "start": 10.1,
+    "end": 15.38,
+    "url": "https://www.nhc.noaa.gov/images/cone_5day_with_ww.png",
+    "fallback_urls": [],
+    "source": "NOAA National Hurricane Center (5-day cone)",
+    "license_note": "Public domain (US Government / NOAA)"
+  },
+  {
+    "id": 4,
+    "chapter": 1,
+    "filename": "00_15_380.png",
+    "start": 15.38,
+    "end": 19.64,
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Atlantic_hurricane_tracks.jpg",
+    "fallback_urls": [],
+    "source": "NOAA / Wikimedia Commons (Atlantic hurricane tracks)",
+    "license_note": "Public domain (US Government / NOAA)"
+  },
+  {
+    "id": 5,
+    "chapter": 1,
+    "filename": "00_19_640.png",
+    "start": 19.64,
+    "end": 24.04,
+    "url": "https://www.geographicus.com/mm5/graphics/00000001/L/HurricaneTrackingChart-uswb-1960.jpg",
+    "fallback_urls": [],
+    "source": "US Weather Bureau (1960 Historical Archive)",
+    "license_note": "Public domain (Historical US Weather Bureau)"
+  },
+  {
+    "id": 6,
+    "chapter": 1,
+    "filename": "00_24_040.png",
+    "start": 24.04,
+    "end": 29.78,
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Hurricane_Frederic_1979.jpg",
+    "fallback_urls": [],
+    "source": "NOAA / Wikimedia Commons (Hurricane Frederic 1979)",
+    "license_note": "Public domain (US Government / NOAA)"
+  },
+  {
+    "id": 7,
+    "chapter": 1,
+    "filename": "00_29_780.png",
+    "start": 29.78,
+    "end": 37.105,
+    "url": "https://commons.wikimedia.org/wiki/File:Damaged_houses_after_Hurricane_Michael.jpg",
+    "fallback_urls": [],
+    "source": "Voice of America / Wikimedia Commons (Hurricane Michael, Mexico Beach)",
+    "license_note": "Public domain (VOA / US Government)"
+  },
+  {
+    "id": 8,
+    "chapter": 1,
+    "filename": "00_37_105.png",
+    "start": 37.105,
+    "end": 46.425,
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Katrina_2005-08-28_1702Z.jpg",
+    "fallback_urls": [],
+    "source": "NASA / Wikimedia Commons (Hurricane Katrina 2005)",
+    "license_note": "Public domain (NASA)"
+  },
+  {
+    "id": 9,
+    "chapter": 2,
+    "filename": "00_47_905.png",
+    "start": 47.905,
+    "end": 54.185,
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/03/ian_oli_2022271_lrg.jpg",
+    "fallback_urls": [],
+    "source": "NASA Earth Observatory (Hurricane Ian Eye)",
+    "license_note": "Public domain (NASA)"
+  },
+  {
+    "id": 10,
+    "chapter": 2,
+    "filename": "00_54_185.png",
+    "start": 54.185,
+    "end": 60.305,
+    "url": "https://commons.wikimedia.org/wiki/File:Storm_surge_during_hurricane_eloise.jpg",
+    "fallback_urls": [
+      "http://www.photolib.noaa.gov/historic/nws/images/big/wea00416.jpg"
+    ],
+    "source": "NOAA Photo Library / Wikimedia Commons (Hurricane Eloise storm surge)",
+    "license_note": "Public domain (US Government / NOAA)"
+  },
+  {
+    "id": 11,
+    "chapter": 2,
+    "filename": "01_00_305.png",
+    "start": 60.305,
+    "end": 65.365,
+    "url": "https://commons.wikimedia.org/wiki/File:Global_tropical_cyclone_tracks-edit2.jpg",
+    "fallback_urls": [
+      "https://cdn.serc.carleton.edu/images/eslabs/hurricanes/saffir-simpson-sm.gif"
+    ],
+    "source": "Wikimedia Commons Featured Picture (Saffir-Simpson Hurricane Scale tracks)",
+    "license_note": "Public domain / Free license (Wikimedia Commons)"
+  },
+  {
+    "id": 12,
+    "chapter": 2,
+    "filename": "01_05_365.png",
+    "start": 65.365,
+    "end": 70.138,
+    "url": "https://commons.wikimedia.org/wiki/File:Superdome_Roof_Damage_FEMA.jpg",
+    "fallback_urls": [],
+    "source": "FEMA / Wikimedia Commons (Superdome roof wind damage, 2005)",
+    "license_note": "Public domain (US Government / FEMA)"
+  },
+  {
+    "id": 13,
+    "chapter": 2,
+    "filename": "01_10_138.png",
+    "start": 70.138,
+    "end": 74.778,
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Hurricane_winds_drive_a_10-foot_2X4_through_a_palm_tree.jpg",
+    "fallback_urls": [],
+    "source": "NOAA / Wikimedia Commons (Wind force 2x4 through palm tree)",
+    "license_note": "Public domain (US Government / NOAA)"
+  },
+  {
+    "id": 14,
+    "chapter": 2,
+    "filename": "01_14_778.png",
+    "start": 74.778,
+    "end": 80.098,
+    "url": "https://commons.wikimedia.org/wiki/File:Downed_trees_and_power_lines_in_Bartow,_FL_following_Hurricane_Ian_-_52393701499.jpg",
+    "fallback_urls": [
+      "https://live.staticflickr.com/65535/52393701499_f941ae43ce_o.jpg"
+    ],
+    "source": "State Farm / Wikimedia Commons (Downed trees & power lines, Hurricane Ian)",
+    "license_note": "CC-BY-2.0 (Attribution: State Farm)"
+  },
+  {
+    "id": 15,
+    "chapter": 2,
+    "filename": "01_20_098.png",
+    "start": 80.098,
+    "end": 85.118,
+    "url": "https://svs.gsfc.nasa.gov/vis/a010000/a012300/a012396/12616_BlackMarblePR_1024x576_print.jpg",
+    "fallback_urls": [],
+    "source": "NASA SVS Black Marble (Hurricane Maria power outage, Puerto Rico)",
+    "license_note": "Public domain (NASA)"
+  },
+  {
+    "id": 16,
+    "chapter": 2,
+    "filename": "01_25_118.png",
+    "start": 85.118,
+    "end": 101.628,
+    "url": "https://www.weather.gov/images/crp/events/Hurricane_Dolly/hurdolly.jpg",
+    "fallback_urls": [],
+    "source": "NOAA-17 / NWS Weather.gov (Hurricane Dolly 2008)",
+    "license_note": "Public domain (US Government / NOAA-NWS)"
+  }
+]
