@@ -106,6 +106,30 @@ def new_run_id() -> str:
     return "CRS_" + datetime.now(timezone.utc).strftime("%Y%m%d_%H%M")
 
 
+def validate_spec(spec) -> tuple[bool, str, int, str]:
+    images = spec if isinstance(spec, list) else (
+        spec.get("images") if isinstance(spec, dict) else None)
+    if not isinstance(images, list) or not images:
+        return False, "aucune liste `images` trouvée", 0, ""
+    bad = []
+    names = set()
+    for i, item in enumerate(images):
+        if not isinstance(item, dict):
+            bad.append(f"image {i} : pas un objet")
+            continue
+        name = str(item.get("name") or "").strip()
+        url = str(item.get("url") or "").strip()
+        if not name or not url.lower().startswith("http"):
+            bad.append(f"image {i} : name ou url manquant")
+        if name in names:
+            bad.append(f"image {i} : nom dupliqué {name}")
+        names.add(name)
+    project = str(spec.get("project") or "assets") if isinstance(spec, dict) else "assets"
+    if bad:
+        return False, "; ".join(bad[:4]), len(images), project
+    return True, "", len(images), project
+
+
 def help_text() -> str:
     return (
         "*CRUSADER — commandes*\n"
@@ -247,10 +271,9 @@ def handle_run(text: str, chat_id: int, gh: GithubActions, cfg: dict) -> None:
         except Exception as exc:  # noqa: BLE001
             send(chat_id, f"❌ JSON invalide : {str(exc)[:200]}")
             return
-        nimg = len(spec) if isinstance(spec, list) else sum(
-            len(v) for v in spec.values() if isinstance(v, list)) if isinstance(spec, dict) else 0
-        if not nimg:
-            send(chat_id, "❌ Aucune image détectée dans le JSON.")
+        ok, err, nimg, project = validate_spec(spec)
+        if not ok:
+            send(chat_id, f"❌ JSON invalide : {err}")
             return
         if not gh.put_file("F00_ASSET_FORGE/IN/request.json",
                            json.dumps(spec, ensure_ascii=False, indent=2),
@@ -380,10 +403,16 @@ def process_update(update: dict, gh: GithubActions, cfg: dict) -> None:
         if fname.endswith(".json"):
             try:
                 spec = json.loads(download_telegram_file(doc["file_id"]))
-                cfg["f00_json"] = json.dumps(spec, ensure_ascii=False)
-                send(chat, f"✅ JSON F00 reçu ({len(json.dumps(spec))} o). Tape /run F00.")
+                ok, err, n, project = validate_spec(spec)
+                if not ok:
+                    send(chat, f"❌ JSON invalide : {err}\n"
+                               "Attendu : {\"project\":\"...\", \"images\":[{\"name\":\"00_00_000\", \"url\":\"https://...\"}]}")
+                else:
+                    cfg["f00_json"] = json.dumps(spec, ensure_ascii=False)
+                    send(chat, f"✅ JSON valide — projet « {project} », {n} images.\n"
+                               "Tape /run F00 pour lancer le téléchargement.")
             except Exception as exc:  # noqa: BLE001
-                send(chat, f"❌ JSON invalide : {str(exc)[:200]}")
+                send(chat, f"❌ JSON illisible : {str(exc)[:200]}")
         else:
             try:
                 data = download_telegram_file(doc["file_id"])
@@ -397,8 +426,17 @@ def process_update(update: dict, gh: GithubActions, cfg: dict) -> None:
 
     stripped = text.strip()
     if (stripped.startswith("{") or stripped.startswith("[")) and "http" in stripped:
-        cfg["f00_json"] = stripped
-        send(chat, "✅ JSON F00 reçu. Tape /run F00.")
+        try:
+            spec = json.loads(stripped)
+            ok, err, n, project = validate_spec(spec)
+            if not ok:
+                send(chat, f"❌ JSON invalide : {err}")
+            else:
+                cfg["f00_json"] = json.dumps(spec, ensure_ascii=False)
+                send(chat, f"✅ JSON valide — projet « {project} », {n} images.\n"
+                           "Tape /run F00 pour lancer le téléchargement.")
+        except Exception as exc:  # noqa: BLE001
+            send(chat, f"❌ JSON illisible : {str(exc)[:200]}")
         return
 
     handle(text, chat, gh, cfg)
