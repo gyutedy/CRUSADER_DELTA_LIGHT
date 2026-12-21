@@ -2,8 +2,14 @@ name: CRUSADER BOT — polling Telegram (GitHub Actions)
 
 on:
   schedule:
-    - cron: '*/2 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - "F00 ASSET — Fetch images (JSON Gemini -> zip)"
+      - "F03 SIGISMUND - Remotion Render"
+      - "F04 HELBRECHT — Finalisation YouTube"
+    types: [completed]
 
 concurrency:
   group: crusader-bot-poll

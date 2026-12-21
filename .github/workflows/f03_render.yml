@@ -478,6 +478,7 @@ jobs:
       - name: Release GitHub (vidéo F03, sans Modal)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           RUN_ID: ${{ github.event.inputs.run_id }}
         run: |
           set -euo pipefail

@@ -45,21 +45,23 @@ jobs:
       - name: Release GitHub (lien ZIP permanent, sans Modal)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           RUN_ID: ${{ github.event.inputs.run_id }}
         run: |
           set -euo pipefail
-          cd /tmp/f00_out
-          ZIP=$(ls -1 *_assets.zip | head -n 1)
+          ZIP=$(ls -1 /tmp/f00_out/*_assets.zip | head -n 1 | xargs basename)
           TAG="f00-$(printf '%s' "$RUN_ID" | tr -c '[:alnum:]_.-' '-')"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ZIP" report.json manifest.json --clobber
+            gh release upload "$TAG" "/tmp/f00_out/$ZIP" \
+              /tmp/f00_out/report.json /tmp/f00_out/manifest.json --clobber
           else
-            gh release create "$TAG" "$ZIP" report.json manifest.json \
+            gh release create "$TAG" "/tmp/f00_out/$ZIP" \
+              /tmp/f00_out/report.json /tmp/f00_out/manifest.json \
               --title "F00 — $RUN_ID" --notes "Assets F00 — $RUN_ID"
           fi
           BASE="https://github.com/${{ github.repository }}/releases/download/${TAG}"
           printf '{"tag":"%s","zip":"%s/%s","report":"%s/report.json","manifest":"%s/manifest.json"}\n' \
-            "$TAG" "$BASE" "$ZIP" "$BASE" "$BASE" > delivery.json
+            "$TAG" "$BASE" "$ZIP" "$BASE" "$BASE" > /tmp/f00_out/delivery.json
           echo "LIEN ZIP: $BASE/$ZIP"
 
       - name: Commit OUT (pour F02/F03)
