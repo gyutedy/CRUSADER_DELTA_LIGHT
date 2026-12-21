@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="112.65mm" height="119.54mm" version="1.1" viewBox="0 0 112.65 119.54" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="a" overflow="visible" orient="auto">
+<path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill-rule="evenodd" stroke="#000" stroke-linejoin="round" stroke-width=".625"/>
+</marker>
+<marker id="b" overflow="visible" orient="auto">
+<path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill-rule="evenodd" stroke="#000" stroke-linejoin="round" stroke-width=".625"/>
+</marker>
+<marker id="c" overflow="visible" orient="auto">
+<path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill-rule="evenodd" stroke="#000" stroke-linejoin="round" stroke-width=".625"/>
+</marker>
+<marker id="d" overflow="visible" orient="auto">
+<path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill-rule="evenodd" stroke="#000" stroke-linejoin="round" stroke-width=".625"/>
+</marker>
+<marker id="e" overflow="visible" orient="auto">
+<path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill-rule="evenodd" stroke="#000" stroke-linejoin="round" stroke-width=".625"/>
+</marker>
+<marker id="f" overflow="visible" orient="auto">
+<path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill-rule="evenodd" stroke="#000" stroke-linejoin="round" stroke-width=".625"/>
+</marker>
+<marker id="g" overflow="visible" orient="auto">
+<path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill="#a82f7f" fill-rule="evenodd" stroke="#a82f7f" stroke-linejoin="round" stroke-width=".625"/>
+</marker>
+<marker id="h" overflow="visible" orient="auto">
+<path transform="scale(-.6)" d="m8.7186 4.0337-10.926-4.0177 10.926-4.0177c-1.7455 2.3721-1.7354 5.6175-6e-7 8.0354z" fill="#9a2d7e" fill-rule="evenodd" stroke="#9a2d7e" stroke-linejoin="round" stroke-width=".625"/>
+</marker>
+</defs>
+<g transform="translate(-92.748 -5.5286)">
+<g transform="translate(12.659 -31.35)" fill="#f7c5b4" stroke="#504742">
+<g transform="translate(1.0556 .1389)">
+<path d="m184.82 87.263c0.87537-0.69764 1.2721-1.3761 0.30557-2.0001-4.3123 0-4.795-0.25633-5.7634 0.59043-0.67826 0.59306-0.97351 4.3346-0.42304 6.1981 0.2355 0.7972 0.72206 0.69704 1.2418 0.76741-1.7348 0.09561-2.8662 6.9806-0.52781 6.917-0.34081 1.1656-1.7454 1.2166-1.854 2.2348-0.12116 1.1356-0.25391 3.7848 0.0766 5.7415 0.0972 0.57546 0.83517 0.71157 1.2219 0.78798-1.7021-4e-3 -2.5232 7.2284-0.6667 6.9448-2.3672 1.5287-3.082 7.8471-2.5279 8.7366 0.51842 0.69154 1.1492 1.5918 4.5558 2.0279 2.7624-0.24954 1.6059-3.5223 2.0557-5.5558 2.8636-2.7566 1.9659-4.0951 0.36113-5.1669 1.6297-0.3102 1.4166-1.6954 0.38891-3.5557 2.3424-2.0465 0.5053-2.5576-0.61114-3.3335 1.4732 0.23828 2.1856-0.97597 1.2223-5.3892 0.80796-1.0554 1.34-2.1012 0.0278-3.0835 1.7219-0.59835 0.96316-2.1889 0.55558-3.6391 1.3194-1.6717 1.1711-2.8655-0.69448-3.5002 1.1005-0.29678 2.3281-0.32024 1.0556-5.7225z" stroke-linejoin="round" stroke-width=".265"/>
+<path d="m169.09 129.07c-0.0345 1.0438 4.0241 8.0653 5.9024 3.4911 0.691-1.6828 5.6094-1.5595 5.8047-4.2572 0.14529-2.0062-2.5034-5.5295-3.85-4.3214-1.1949 1.072-1.804 0.19118-2.8092 0.63787-1.8434 0.81922-5.0266 3.8036-5.0479 4.4496z" stroke-width=".26458px"/>
+</g>
+<path d="m172.61 86.725c-0.8121-0.77037-1.1489-1.4805-0.13235-2.019 4.2963 0.37104 4.7993 0.15719 5.6912 1.0841 0.62472 0.64922 0.59695 4.4023-0.11181 6.2115-0.30322 0.77399-0.77937 0.63232-1.3032 0.65772 1.7202 0.24452 2.2549 7.2013-0.0693 6.9368 0.23926 1.1907 1.5178 1.4648 1.4824 2.375-0.0443 1.1412 0.0998 3.8036-0.39789 5.7247-0.14636 0.56496-0.8933 0.63707-1.2851 0.67992 1.6961 0.14247 2.0308 7.0853 0.30282 7.2403-1.5397 0.13213-2.9886-0.0884-4.6679-0.60481-1.597-0.44928-1.2655-1.811-0.0815-3.576-2.1576-2.2404-0.28336-2.5916 0.8957-3.2686-1.4882 0.11065-2.0935-1.1604-0.75405-5.4743-0.71416-1.121-1.1542-2.2087 0.23761-3.0744-1.664-0.74429-0.77125-2.2637-0.24041-3.6734-1.1706-1.779-0.92017-2.9556 0.99307-3.4274-1.0709-0.39037-2.2919-0.51936-0.55932-5.7921z" stroke-linejoin="round" stroke-width=".265"/>
+<path d="m170.79 117.37c-0.76484 1.0935-2.1972 2.927-0.88057 3.5461 1.7068 0.80247 4.0165 0.61061 5.5432 1.2799 0.62804 0.27532 1.7522-5.2322 1.617-6.6422-0.12132-1.2646-5.2668-1.4945-6.2311-1.0775-1.5333 0.66313 0.74125 1.7646-0.0486 2.8938z" stroke-width=".26458px"/>
+<path d="m168.78 121.04c-1.2535 0.45772-3.4781 1.1393-2.754 2.4012 0.93875 1.6358 2.9414 2.8023 3.809 4.2258 0.35687 0.58557 4.4346-3.2834 5.1319-4.5164 0.62538-1.1058-3.4594-4.2433-4.4886-4.4542-1.6365-0.33534-0.40392 1.8709-1.6983 2.3435z" stroke-width=".26458px"/>
+<path d="m163.36 124.41c-1.3242 0.16489-3.6451 0.33009-3.2224 1.7223 0.5479 1.8047 2.2379 3.3907 2.764 4.9725 0.21643 0.6507 5.0581-2.205 6.0142-3.2502 0.85749-0.93736-2.4195-4.9111-3.3752-5.3475-1.5196-0.69388-0.81328 1.7326-2.1807 1.9029z" stroke-width=".26458px"/>
+</g>
+<path d="m151.82 30.678c-5.9294 0.86863-30.525 19.577-41.115 21.534-2.3634 0.43683-1.7747 11.175-7.9239 10.833-1.9707-0.10937-21.372-50.775-0.29418-55.292 20.517-4.3973 88.919-4.1044 66.442 18.161-2.5975 2.573-10.923 3.8574-17.109 4.7636z" fill="#f4dede" stroke-linejoin="round" stroke-width="3"/>
+<path d="m187.5 77.733c0.39466-22.143-1.5846-58.223-35.752-58.223" fill="none" marker-end="url(#g)" stroke="#a82f7f" stroke-dasharray="2.13, 1.065" stroke-miterlimit="3.5" stroke-width="1.065"/>
+<path d="m109.47 29.459c-1.3579-1.6904 2.4343-7.4108 5.4723-7.2965 3.5943 0.13526 7.0366 3.1182 8.6245 4.7046 0.51102 0.51056 0.43606 3.9751-0.68788 3.3841-4.8316-2.5402-12.783-0.01251-13.409-0.79229z" fill="#8bb58d" stroke="#9c948b" stroke-width=".26458px"/>
+<text x="169.37552" y="43.829025" fill="#000000" font-family="sans-serif" font-size="2.8222px" stroke-width=".26458" text-align="center" text-anchor="middle" style="line-height:1.25" xml:space="preserve"><tspan x="169.37552" y="43.829025" text-align="center">Returned to liver</tspan><tspan x="169.37552" y="47.3568" text-align="center">Via Portal</tspan><tspan x="169.37552" y="50.884575" text-align="center">System</tspan></text>
+<text x="193.35785" y="39.203789" fill="#000000" font-family="Arial" font-size="2.8222px" stroke-width=".26458" text-align="center" text-anchor="middle" style="line-height:1.25" xml:space="preserve"><tspan x="193.35785" y="39.203789" text-align="center">Salts from Bacterial</tspan><tspan x="193.35785" y="42.764233" text-align="center">action in Colon</tspan></text>
+<text x="149.22519" y="67.150986" fill="#000000" font-family="Arial" font-size="2.8222px" stroke-width=".26458" text-align="center" text-anchor="middle" style="line-height:1.25" xml:space="preserve"><tspan x="149.22519" y="67.150986" text-align="center">Salts of Hepatic</tspan><tspan x="149.22519" y="70.711433" text-align="center">Origin</tspan></text>
+<text x="110.06463" y="124.35811" fill="#000000" font-family="sans-serif" font-size="3.5278px" stroke-width=".26458" style="line-height:1.25" xml:space="preserve"><tspan x="110.06463" y="124.35811" font-size="3.5278px" stroke-width=".26458">Enterohepatic circulation of Bile salts</tspan></text>
+<g transform="translate(12.6 -31.087)" stroke="#000">
+<g fill="none">
+<path d="m102.22 107.25c0.12347 2.0672 3.9493 2.5892 6.9746 2.0236 2.8069-0.52484 4.8129-2.0342 4.7719-2.8878-1.2964-26.96 0.69229-22.786 17.011-24.554 0.58132-0.06297 1.6504-2.4895 1.6194-4.8307-0.0335-2.5381-1.2187-5.0561-1.8158-4.9907-9.1908 1.0054-22.008 0.68625-26.753 11.347-2.2272 5.0043-2.4453 13.22-1.8079 23.892z" stroke-width=".26458px"/>
+<path d="m103.06 105.71c0.11505 1.9356 3.6014 2.778 6.4203 2.2483 2.6155-0.49143 3.847-1.9666 3.781-2.7641-1.9152-23.122 0.9766-23.277 16.595-23.813 0.54455-0.01867 1.5378-1.8018 1.509-3.994-0.0312-2.3765-1.1374-4.7487-1.692-4.673-7.8466 1.0718-20.09 0.7185-24.928 10.625-2.2492 4.6047-2.2785 12.378-1.6846 22.371z" stroke-width=".24714px"/>
+</g>
+<path d="m102.72 95.146 1.5925 0.5724-1.6212 0.58272z" stroke-linejoin="round" stroke-width=".11604"/>
+<path d="m112.6 96.603-1.5767-0.61443 1.636-0.53952z" stroke-linejoin="round" stroke-width=".11604"/>
+<path d="m103.56 95.81c3.0053-1.2799 5.9407-2.1228 8.3615 0.25001" fill="none" stroke-width=".26458px"/>
+<path d="m103.32 88.597 1.4461 0.87883-1.7049 0.2473z" stroke-linejoin="round" stroke-width=".11604"/>
+<path d="m112.79 90.463-1.4453-0.88011 1.7051-0.24579z" stroke-linejoin="round" stroke-width=".11604"/>
+<path d="m104.45 89.435c3.0053-1.2799 5.3295-1.8589 7.7504 0.51391" fill="none" stroke-width=".26458px"/>
+<path d="m107.08 79.98 0.79289 1.495-1.5914-0.65975z" stroke-linejoin="round" stroke-width=".11604"/>
+<path d="m113.72 86.657-1.0914-1.2932 1.695 0.30788z" stroke-linejoin="round" stroke-width=".11604"/>
+<path d="m107.55 81.244c3.2254 0.51636 5.4317 1.3051 6.218 4.6025" fill="none" stroke-width=".26458px"/>
+<path d="m112.91 102.54-1.5839-0.59556 1.6295-0.55902z" stroke-linejoin="round" stroke-width=".11604"/>
+<path d="m102.95 101.5 1.6263 0.46785-1.5799 0.6867z" stroke-linejoin="round" stroke-width=".11604"/>
+<path d="m103.76 102.17c3.0053-1.2799 5.6484-2.0044 8.138-0.13221" fill="none" stroke-width=".26458px"/>
+<path d="m115.07 75.097 0.0937 1.6896-1.1686-1.2657z" stroke-linejoin="round" stroke-width=".11604"/>
+<path d="m117.07 83.099-0.11292-1.6884 1.1829 1.2523z" stroke-linejoin="round" stroke-width=".11604"/>
+<path d="m114.58 75.718c2.455 2.1547 3.9024 3.9973 2.8119 7.2069" fill="none" stroke-width=".26458px"/>
+<path d="m124.8 73.21-0.17673 1.683-0.95199-1.4358z" stroke-linejoin="round" stroke-width=".11604"/>
+<path d="m125.02 81.573 0.30396-1.6647 0.84027 1.5039z" stroke-linejoin="round" stroke-width=".11604"/>
+<path d="m124.32 73.336c1.9088 2.6507 2.9058 4.7711 1.1228 7.6541" fill="none" stroke-width=".26458px"/>
+</g>
+<g transform="translate(4.9991 61.443)" fill="none" stroke="#a1be8e">
+<path d="m119.39-39.914 8.5643 4.4 6.6786-3.8107"/>
+<path d="m127.95-35.514-0.62857 6.05-11.039-4.0857"/>
+<path d="m127.32-29.464 2.2906 7.631c0.0451 0.11879 0.0685 0.22668 0.14677 0.36205"/>
+</g>
+<g transform="translate(79.784 -19.621)">
+<g transform="translate(-74.709 80.956)" fill="none" stroke="#00a03b">
+<path d="m130.35-10.646c-2.0925 5.1228-0.13638 4.9566 1.4536 10.018"/>
+<path d="m129.39-19.211c-1.708 4.9452 3.2485 5.6604 0.88393 8.2893" stroke-dasharray="1, 1" stroke-dashoffset="3"/>
+<path d="m129.69-21.364c0.1758 0.31064 4e-3 1.1774-0.0215 1.358l-0.10737 0.7591" stroke-miterlimit="0"/>
+<g>
+<path d="m121.4 2.2223c5.8296-0.20776 15.006-4.3047 22.834-6.7781l15.445-2.6668"/>
+<path d="m117.3 2.6505c1.5865-0.92085 1.7885-1.9352 3.1875-0.97813" stroke-dasharray="1, 1" stroke-dashoffset="1.3"/>
+</g>
+</g>
+</g>
+<g transform="translate(5.3196 61.519)">
+<path d="m107.18 47.84c27.124 1.7097 21.263-10.056 27.835-22.432 2.2355-4.2096 8.4208-3.0766 12.413 0.86636 6.9612 6.8758 9.2007 7.9344 18.269 22.587 1.3845 2.237 4.1084 2.7006 11.157 0.825 2.2446-0.59727 1.7658 6.9321-0.54999 7.1107-11.065 0.85354-13.094-1.27-15.829-4.7066-6.7652-8.4992-14.414-22.761-19.292-22.401-4.2125 0.31139-4.3814 8.773-5.6572 11.746-1.4235 3.3176-8.7101 11.703-13.475 12.1-5.3528 0.44581-9.5975 0.74653-14.871-0.275z" fill="#ee9a85" stroke="#2a2320" stroke-width=".26458px"/>
+<g fill="#e7785f" stroke="#54372f" stroke-width=".26458px">
+<path d="m107.92 48.736c-0.90491 0-1.7597-0.85905-0.88393-1.4929h12.632c0.0415 0.79737-2.2124 0.74691-3.8872 0.96928-1.8084 0.2401-2.2018 2.6843-3.1461 2.6843-1.0855 0-1.2783-1.2585-1.7089-2.1607z"/>
+<path d="m106.46 53.197c-0.0834-0.10373 0.56496-1.0888 0.97227-1.0001 0.97144 0.21164 2.4016 0.94214 4.028 0.58336 1.2376-2.3421 2.4156-0.55086 3.6113 0.33335 1.213 0.03733 2.2622-0.11112 3.6391-0.11112 0.43294 0 1.6261 0.81168 0.48613 0.88893-4.7564 0.32232-11.558 0.77126-12.737-0.69448z"/>
+</g>
+<g transform="translate(-5.4214 .90357)" stroke="#4e392b" stroke-dashoffset="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-width=".25">
+<ellipse cx="183.37" cy="52.286" rx="1.7967" ry="3.2721" fill="#f3c390"/>
+<ellipse cx="183.37" cy="52.286" rx="1.252" ry="2.3824" fill="#e77844"/>
+</g>
+</g>
+<g transform="translate(13.826 59.034)">
+<ellipse cx="107.6" cy="4.7641" rx="1.639" ry="1.3473" fill="#00923f" stroke="#2c322a" stroke-dashoffset="4.9134" stroke-linecap="round" stroke-linejoin="round" stroke-width=".25"/>
+<circle cx="107.6" cy="4.7641" r=".58336" fill="#1f1a17"/>
+</g>
+<path d="m121.43 64.95v20.879" marker-end="url(#f)" stroke="#000" stroke-linecap="round" stroke-width=".965"/>
+<g fill="none" stroke="#000" stroke-width=".26458px">
+<path d="m119.21 25.781 10.852 2.7087" marker-end="url(#e)"/>
+<path d="m129.36 30.692-10.852-2.7087" marker-end="url(#d)"/>
+</g>
+<path d="m113.17 26.64-6.167 0.22223" fill="none" stroke="#000" stroke-width=".26458px"/>
+<path d="m153.5 90.278c10.44-18.965 10.22-49.59-15.087-69.771" fill="none" marker-end="url(#h)" stroke="#9a2d7e" stroke-miterlimit="3.5" stroke-width="1.065"/>
+<path d="m136.44 25.048v14.136" fill="none" marker-end="url(#c)" stroke="#000" stroke-width=".26458px"/>
+<path d="m135.6 41.976v14.195" fill="none" marker-end="url(#b)" stroke="#000" stroke-width=".26458px"/>
+<path d="m135.31 63.475-7.6393 1.9029" fill="none" marker-end="url(#a)" stroke="#000" stroke-width=".26458px"/>
+<text x="148.1778" y="103.69961" fill="#000000" font-family="Arial" font-size="2.8222px" stroke-width=".26458" text-align="center" text-anchor="middle" style="line-height:1.25" xml:space="preserve"><tspan x="148.1778" y="103.69961" text-align="center">95% of Bile salts</tspan><tspan x="148.1778" y="107.22739" text-align="center">reabsorbed from Terminal Ilium</tspan></text>
+</g>
+</svg>
