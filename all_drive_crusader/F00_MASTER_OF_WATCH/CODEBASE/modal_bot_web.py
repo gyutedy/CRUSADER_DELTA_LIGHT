@@ -609,7 +609,6 @@ def deliver_run(gh_run_id: int, frigate: str, chat_id: int) -> None:
     import io
     import json
     import time
-    import urllib.parse
     import zipfile
 
     import httpx
@@ -703,24 +702,37 @@ def deliver_run(gh_run_id: int, frigate: str, chat_id: int) -> None:
         if inner:
             zdata = zf.read(inner)
             zname = os.path.basename(inner)
-            link = ""
+
+            # Lien de téléchargement = GitHub Release (aucun Modal, aucun crédit)
+            delivery = None
             try:
-                base = modal.Function.from_name("crusader-files", "api").get_web_url().rstrip("/")
-                with httpx.Client(timeout=900) as c:
-                    r = c.post(base + "/upload", files={"file": (zname, zdata)})
-                    print(f"[deliver] upload zip -> HTTP {r.status_code}", flush=True)
-                    if r.status_code == 200:
-                        candidate = base + "/dl/" + urllib.parse.quote(zname)
-                        if c.get(candidate, follow_redirects=True).status_code == 200:
-                            link = candidate
-            except Exception as exc:  # noqa: BLE001
-                print("[deliver] zip upload erreur:", exc, flush=True)
+                dj = next(n for n in names if n.endswith("delivery.json"))
+                delivery = json.loads(zf.read(dj))
+            except Exception:  # noqa: BLE001
+                delivery = None
+            if not delivery:
+                delivery = gh.read_json_file("all_drive_crusader/F00_ASSET_FORGE/OUT/delivery.json")
+            link = ""
+            if delivery and delivery.get("zip"):
+                link = str(delivery["zip"])
+                try:
+                    with httpx.Client(timeout=60, follow_redirects=True) as c:
+                        h = c.head(link)
+                        print(f"[deliver] release HEAD {h.status_code}", flush=True)
+                        if h.status_code in (403, 404):
+                            link = ""
+                except Exception as exc:  # noqa: BLE001
+                    print("[deliver] verification lien:", repr(exc), flush=True)
+
             if len(zdata) <= 45 * 1024 * 1024:
                 _send_doc(chat_id, zname, zdata, caption=f"F00 — {zname} ({len(zdata) / 1e6:.1f} Mo)")
             if link:
-                _send(chat_id, f"🔗 ZIP : {link}")
+                msg = f"🔗 ZIP (GitHub Release) : {link}"
+                if delivery and delivery.get("report"):
+                    msg += f"\n📄 Rapport : {delivery['report']}"
+                _send(chat_id, msg)
             else:
-                _send(chat_id, "⚠️ Hébergement indisponible — envoi des images en archives morcelées.")
+                _send(chat_id, "⚠️ Release indisponible — envoi des images en archives morcelées.")
                 try:
                     inner_zf = zipfile.ZipFile(io.BytesIO(zdata))
                     entries = [n for n in inner_zf.namelist() if not n.endswith("/")]
