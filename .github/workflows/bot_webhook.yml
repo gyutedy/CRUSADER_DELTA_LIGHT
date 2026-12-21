@@ -1,0 +1,42 @@
+name: CRUSADER BOT — webhook Telegram (instantané)
+
+on:
+  workflow_dispatch:
+    inputs:
+      update:
+        description: "Update Telegram (JSON)"
+        required: true
+
+concurrency:
+  group: crusader-bot-update
+  cancel-in-progress: false
+
+jobs:
+  handle:
+    name: "Bot — traite une update"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Dépendances
+        run: python -m pip install --quiet httpx
+
+      - name: Traiter l'update
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ALLOWED_USER_ID: ${{ secrets.TELEGRAM_ALLOWED_USER_ID }}
+          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          GITHUB_REPO: ${{ github.repository }}
+          GITHUB_REF: ${{ github.ref_name }}
+          GITHUB_PREFIX: all_drive_crusader
+          UPDATE: ${{ inputs.update }}
+        run: python all_drive_crusader/F00_MASTER_OF_WATCH/CODEBASE/gha_bot.py --update "$UPDATE"
