@@ -604,8 +604,8 @@ def handle_f00_json(chat_id: int, msg: dict) -> None:
 # ── Livraison d'un artifact F03/F04 (veille en fond, héberge + lien Telegram) ──
 @app.function(image=image, secrets=[_secret], timeout=10800)
 def deliver_run(gh_run_id: int, frigate: str, chat_id: int) -> None:
-    """Attend la fin d'un run GitHub Actions, récupère l'artifact, l'héberge
-    sur crusader-files et envoie le LIEN direct sur Telegram."""
+    """Attend la fin d'un run GitHub Actions, récupère l'artifact, lit son
+    delivery.json (GitHub Release) et envoie le LIEN direct sur Telegram."""
     import io
     import json
     import time
@@ -766,16 +766,23 @@ def deliver_run(gh_run_id: int, frigate: str, chat_id: int) -> None:
     data = zf.read(media[0])
     mb = len(data) / 1e6
 
-    # Hébergement sur crusader-files -> lien direct
+    # Lien = GitHub Release (aucun Modal, aucun crédit)
     link = ""
     try:
-        base = modal.Function.from_name("crusader-files", "api").get_web_url().rstrip("/")
-        with httpx.Client(timeout=900) as c:
-            r = c.post(base + "/upload", files={"file": (name, data)})
-            if r.status_code == 200:
-                link = base + "/dl/" + name
-    except Exception as exc:  # noqa: BLE001
-        print("[deliver] upload erreur:", exc, flush=True)
+        dj = next(n for n in zf.namelist() if n.endswith("delivery.json"))
+        delivery = json.loads(zf.read(dj))
+        link = str(delivery.get("media") or delivery.get("zip") or "")
+    except Exception:  # noqa: BLE001
+        pass
+    if link:
+        try:
+            with httpx.Client(timeout=60, follow_redirects=True) as c:
+                h = c.head(link)
+                print(f"[deliver] release HEAD {h.status_code}", flush=True)
+                if h.status_code in (403, 404):
+                    link = ""
+        except Exception as exc:  # noqa: BLE001
+            print("[deliver] verification lien:", repr(exc), flush=True)
 
     msg = f"✅ *{frigate}* prêt — {name} ({mb:.1f} Mo)"
     if link:

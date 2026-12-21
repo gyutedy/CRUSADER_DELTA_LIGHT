@@ -366,6 +366,8 @@ jobs:
     name: "Concat Final"
     needs: render
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: all_drive_crusader
@@ -473,9 +475,27 @@ jobs:
           git commit -m "ci(F03): short_render.mp4 -> OUT/" || echo "Nothing to commit"
           git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:${{ github.ref_name }}
 
-      - name: Upload vid?o finale
-        uses: actions/upload-artifact@v4
+      - name: Release GitHub (vidéo F03, sans Modal)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.inputs.run_id }}
+        run: |
+          set -euo pipefail
+          TAG="f03-$(printf '%s' "$RUN_ID" | tr -c '[:alnum:]_.-' '-')"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" /tmp/short_render.mp4 --clobber
+          else
+            gh release create "$TAG" /tmp/short_render.mp4 \
+              --title "F03 — $RUN_ID" --notes "Rendu F03 — $RUN_ID"
+          fi
+          BASE="https://github.com/${{ github.repository }}/releases/download/${TAG}"
+          mkdir -p /tmp/f03_delivery
+          cp /tmp/short_render.mp4 /tmp/f03_delivery/
+          printf '{"media":"%s/short_render.mp4"}\n' "$BASE" > /tmp/f03_delivery/delivery.json
+          echo "LIEN VIDEO: $BASE/short_render.mp4"
+
+      - uses: actions/upload-artifact@v4
         with:
           name: resultat-final
-          path: /tmp/short_render.mp4
+          path: /tmp/f03_delivery/
           retention-days: 7

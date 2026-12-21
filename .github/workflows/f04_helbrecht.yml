@@ -94,6 +94,8 @@ jobs:
   luther:
     name: "F05 LUTHER — Effacement empreinte"
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: all_drive_crusader
@@ -146,9 +148,28 @@ jobs:
           ffprobe -v quiet -print_format json -show_format "$MP4" \
             | python3 -c "import json,sys; d=json.load(sys.stdin); tags=d.get('format',{}).get('tags',{}); print(tags if tags else '  (aucun)')"
 
+      - name: Release GitHub (clean_final.mp4, sans Modal)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.inputs.run_id }}
+        run: |
+          set -euo pipefail
+          TAG="f05-$(printf '%s' "$RUN_ID" | tr -c '[:alnum:]_.-' '-')"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" /tmp/luther_out/clean_final.mp4 --clobber
+          else
+            gh release create "$TAG" /tmp/luther_out/clean_final.mp4 \
+              --title "F04/F05 — $RUN_ID" --notes "clean_final.mp4 — $RUN_ID"
+          fi
+          BASE="https://github.com/${{ github.repository }}/releases/download/${TAG}"
+          mkdir -p /tmp/f04_delivery
+          cp /tmp/luther_out/clean_final.mp4 /tmp/f04_delivery/
+          printf '{"media":"%s/clean_final.mp4"}\n' "$BASE" > /tmp/f04_delivery/delivery.json
+          echo "LIEN VIDEO: $BASE/clean_final.mp4"
+
       - name: Upload artefact final propre
         uses: actions/upload-artifact@v4
         with:
           name: clean-final
-          path: /tmp/luther_out/clean_final.mp4
+          path: /tmp/f04_delivery/
           retention-days: 90
