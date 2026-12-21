@@ -48,11 +48,12 @@ jobs:
           mkdir -p "$OUT"
           rm -rf "$OUT"/*
           cp -r /tmp/f00_out/* "$OUT"/
+          rm -f "$OUT"/*_assets.zip
           git config user.name "crusader"
           git config user.email "crusader@local"
           git add "$OUT"
           git commit -m "ci(F00 fetch): assets ${{ github.event.inputs.run_id }}" || echo "nothing to commit"
-          git push || echo "push skip"
+          git push
 
       - uses: actions/upload-artifact@v4
         with:

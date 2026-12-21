@@ -609,6 +609,7 @@ def deliver_run(gh_run_id: int, frigate: str, chat_id: int) -> None:
     import io
     import json
     import time
+    import urllib.parse
     import zipfile
 
     import httpx
@@ -685,12 +686,18 @@ def deliver_run(gh_run_id: int, frigate: str, chat_id: int) -> None:
 
         imgs = [n for n in names if n.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))]
         imgs.sort(key=lambda n: zf.getinfo(n).file_size, reverse=True)
-        for n in imgs[:2]:
+        proofs = [n for n in imgs if zf.getinfo(n).file_size <= 9 * 1024 * 1024][:2] or imgs[:2]
+        for n in proofs:
+            data = zf.read(n)
             try:
-                _send_photo(chat_id, os.path.basename(n), zf.read(n),
-                            caption=f"preuve — {os.path.basename(n)}")
-            except Exception:  # noqa: BLE001
-                pass
+                if len(data) <= 9 * 1024 * 1024:
+                    _send_photo(chat_id, os.path.basename(n), data,
+                                caption=f"preuve — {os.path.basename(n)}")
+                else:
+                    _send_doc(chat_id, os.path.basename(n), data,
+                              caption=f"preuve — {os.path.basename(n)}")
+            except Exception as exc:  # noqa: BLE001
+                print(f"[deliver] preuve {n} ignoree: {exc!r}", flush=True)
 
         inner = next((n for n in names if n.lower().endswith(".zip")), None)
         if inner:
@@ -701,14 +708,41 @@ def deliver_run(gh_run_id: int, frigate: str, chat_id: int) -> None:
                 base = modal.Function.from_name("crusader-files", "api").get_web_url().rstrip("/")
                 with httpx.Client(timeout=900) as c:
                     r = c.post(base + "/upload", files={"file": (zname, zdata)})
+                    print(f"[deliver] upload zip -> HTTP {r.status_code}", flush=True)
                     if r.status_code == 200:
-                        link = base + "/dl/" + zname
+                        candidate = base + "/dl/" + urllib.parse.quote(zname)
+                        if c.get(candidate, follow_redirects=True).status_code == 200:
+                            link = candidate
             except Exception as exc:  # noqa: BLE001
                 print("[deliver] zip upload erreur:", exc, flush=True)
             if len(zdata) <= 45 * 1024 * 1024:
                 _send_doc(chat_id, zname, zdata, caption=f"F00 — {zname} ({len(zdata) / 1e6:.1f} Mo)")
             if link:
                 _send(chat_id, f"🔗 ZIP : {link}")
+            else:
+                _send(chat_id, "⚠️ Hébergement indisponible — envoi des images en archives morcelées.")
+                try:
+                    inner_zf = zipfile.ZipFile(io.BytesIO(zdata))
+                    entries = [n for n in inner_zf.namelist() if not n.endswith("/")]
+                    groups, cur, size = [], [], 0
+                    for n in entries:
+                        sz = inner_zf.getinfo(n).file_size
+                        if cur and size + sz > 40 * 1024 * 1024:
+                            groups.append(cur)
+                            cur, size = [], 0
+                        cur.append(n)
+                        size += sz
+                    if cur:
+                        groups.append(cur)
+                    for i, grp in enumerate(groups, 1):
+                        buf = io.BytesIO()
+                        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as out:
+                            for n in grp:
+                                out.writestr(n, inner_zf.read(n))
+                        part = f"{os.path.splitext(zname)[0]}_part{i:02d}.zip"
+                        _send_doc(chat_id, part, buf.getvalue(), caption=f"F00 — {part}")
+                except Exception as exc:  # noqa: BLE001
+                    print("[deliver] morcelage zip erreur:", exc, flush=True)
         return
 
     media = [n for n in zf.namelist() if n.lower().endswith((".mp4", ".mov", ".json"))]
