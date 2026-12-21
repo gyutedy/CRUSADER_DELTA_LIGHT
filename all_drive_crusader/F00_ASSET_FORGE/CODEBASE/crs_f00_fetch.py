@@ -2,7 +2,7 @@
 """CRS F00 — FETCH
 
 Télécharge les images d'un JSON fourni par Gemini, détecte le VRAI format
-(png/jpeg/webp) via les magic-bytes, les nomme selon la convention des deux
+(png/jpeg/webp/svg) via les magic-bytes, les nomme selon la convention des deux
 moteurs (F02 viewer + F03 SIGISMUND) :
 
     MM_SS_mmm.<ext>      ex: 00_13_300.jpg
@@ -63,6 +63,9 @@ def sniff(data: bytes) -> str | None:
         return "gif"
     if data[4:12] in (b"ftypavif", b"ftypavis"):
         return "avif"
+    head = data[:1024].lstrip()
+    if head.startswith(b"<svg") or (head.startswith(b"<?xml") and b"<svg" in head):
+        return "svg"
     return None
 
 

@@ -1,7 +1,7 @@
 name: F00 ASSET — Fetch images (JSON Gemini -> zip)
 
 # Reçoit un JSON (name + url) déposé par le bot dans F00_ASSET_FORGE/IN/request.json,
-# télécharge chaque image, détecte le vrai format (png/jpeg/webp), la nomme
+# télécharge chaque image, détecte le vrai format (png/jpeg/webp/svg), la nomme
 # MM_SS_mmm.<ext>, écrit manifest.json + report.json (liens morts) et fabrique
 # {project}_assets.zip.
 #
