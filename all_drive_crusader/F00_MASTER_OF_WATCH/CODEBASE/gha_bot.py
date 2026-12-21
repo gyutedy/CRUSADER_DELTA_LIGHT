@@ -443,14 +443,23 @@ def process_update(update: dict, gh: GithubActions, cfg: dict) -> None:
 
 
 def main() -> None:
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--update", default="")
+    args = ap.parse_args()
     if not TOKEN:
         raise RuntimeError("TELEGRAM_BOT_TOKEN absent")
     gh = gh_client()
     cfg = load_config(gh)
 
-    tg("deleteWebhook", {"drop_pending_updates": False})
-    changed = False
+    if args.update:
+        process_update(json.loads(args.update), gh, cfg)
+        save_config(gh, cfg)
+        print("[bot] update webhook traité", flush=True)
+        return
 
+    changed = False
     for item in list(cfg.get("pending", [])):
         st = gh.run_status(item["run_id"])
         if st.get("status") == "completed":
@@ -463,19 +472,24 @@ def main() -> None:
             changed = True
 
     offset = int(cfg.get("offset") or 0)
-    for _ in range(20):
-        d = tg("getUpdates", {"offset": offset, "timeout": 5,
+    first = tg("getUpdates", {"offset": offset, "timeout": 5,
                               "allowed_updates": ["message"]}, timeout=15)
-        updates = d.get("result") or []
-        if not updates:
-            break
-        changed = True
-        for update in updates:
-            offset = max(offset, int(update.get("update_id", 0)) + 1)
-            try:
-                process_update(update, gh, cfg)
-            except Exception as exc:  # noqa: BLE001
-                print("[process]:", repr(exc), flush=True)
+    if not first.get("ok"):
+        print(f"[bot] getUpdates ignoré : {str(first.get('description'))[:90]}", flush=True)
+    else:
+        for _ in range(20):
+            updates = (first if _ == 0 else tg(
+                "getUpdates", {"offset": offset, "timeout": 5,
+                               "allowed_updates": ["message"]}, timeout=15)).get("result") or []
+            if not updates:
+                break
+            changed = True
+            for update in updates:
+                offset = max(offset, int(update.get("update_id", 0)) + 1)
+                try:
+                    process_update(update, gh, cfg)
+                except Exception as exc:  # noqa: BLE001
+                    print("[process]:", repr(exc), flush=True)
     cfg["offset"] = offset
     if changed:
         save_config(gh, cfg)
