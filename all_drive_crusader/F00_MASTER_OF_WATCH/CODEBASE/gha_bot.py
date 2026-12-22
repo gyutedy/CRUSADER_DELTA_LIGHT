@@ -37,9 +37,13 @@ def tg(method: str, params: dict | None = None, timeout: int = 30) -> dict:
 
 def send(chat_id: int, text: str) -> None:
     print(f"[tg] -> {str(text)[:140]}", flush=True)
-    base = {"chat_id": chat_id, "text": str(text)[:3900], "disable_web_page_preview": True}
+    body = str(text)[:3900]
+    base = {"chat_id": chat_id, "text": body, "disable_web_page_preview": True}
     try:
         with httpx.Client(timeout=20) as c:
+            if "http" in body:
+                c.post(f"{API}/sendMessage", json=base)
+                return
             r = c.post(f"{API}/sendMessage", json={**base, "parse_mode": "Markdown"})
             ok = False
             try:
