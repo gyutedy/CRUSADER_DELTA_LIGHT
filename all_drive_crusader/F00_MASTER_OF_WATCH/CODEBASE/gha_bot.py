@@ -179,7 +179,7 @@ def deliver(gh: GithubActions, run_id: int, frigate: str, chat_id: int, st: dict
         send(chat_id, f"⚠️ *{frigate}* OK mais aucun artifact.\n{url}")
         return
 
-    pref = {"F00": "f00-assets", "F01": "f01b-output",
+    pref = {"F00": "f00-assets", "F01": "timing-json",
             "F03": "resultat-final", "F04": "clean-final"}.get(frigate, "")
     art = next((a for a in arts if pref and a.get("name", "").startswith(pref)), None)
     art = art or max(arts, key=lambda a: a.get("size_in_bytes", 0))
