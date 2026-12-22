@@ -4,5 +4,11 @@
   "run_id": "CRS_20261222_0005",
   "last": "F00",
   "gate": "ouvert",
-  "pending": []
+  "pending": [
+    {
+      "run_id": 50937759937,
+      "frigate": "F00",
+      "chat_id": 7710898895
+    }
+  ]
 }
