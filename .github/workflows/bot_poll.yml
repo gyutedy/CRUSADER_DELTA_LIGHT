@@ -7,6 +7,7 @@ on:
   workflow_run:
     workflows:
       - "F00 ASSET — Fetch images (JSON Gemini -> zip)"
+      - "F01B WHISPER — Matrix + Concat"
       - "F03 SIGISMUND - Remotion Render"
       - "F04 HELBRECHT — Finalisation YouTube"
     types: [completed]
