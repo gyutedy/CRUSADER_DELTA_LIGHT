@@ -75,6 +75,7 @@ jobs:
           git config user.email "crusader@local"
           git add "$OUT"
           git commit -m "ci(F00 fetch): assets ${{ github.event.inputs.run_id }}" || echo "nothing to commit"
+          git pull --rebase origin main
           git push
 
       - uses: actions/upload-artifact@v4
