@@ -36,6 +36,7 @@ def tg(method: str, params: dict | None = None, timeout: int = 30) -> dict:
 
 
 def send(chat_id: int, text: str) -> None:
+    print(f"[tg] -> {str(text)[:140]}", flush=True)
     base = {"chat_id": chat_id, "text": str(text)[:3900], "disable_web_page_preview": True}
     try:
         with httpx.Client(timeout=20) as c:
@@ -329,7 +330,7 @@ def handle_run(text: str, chat_id: int, gh: GithubActions, cfg: dict) -> None:
 
 def handle(text: str, chat_id: int, gh: GithubActions, cfg: dict) -> None:
     cmd = (text or "").strip().split()
-    cmd = cmd[0].lower() if cmd else ""
+    cmd = cmd[0].split("@")[0].lower() if cmd else ""
 
     if cmd in ("/start", "/aide", "/help", ""):
         send(chat_id, help_text())
