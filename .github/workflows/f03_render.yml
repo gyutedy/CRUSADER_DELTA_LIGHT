@@ -473,6 +473,7 @@ jobs:
           git config user.email "ci@crusader"
           git add "${OUT_DIR}/"
           git commit -m "ci(F03): short_render.mp4 -> OUT/" || echo "Nothing to commit"
+          git pull --rebase origin main
           git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:${{ github.ref_name }}
 
       - name: Release GitHub (vidéo F03, sans Modal)
